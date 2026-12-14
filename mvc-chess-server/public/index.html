@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шахматы Мультивселенной</title>
+<meta name="theme-color" content="#0c211d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Онлайн-шахматы со временем и параллельными ветками для 2–4 игроков. Каждый ход — новый кадр доски, ход в прошлом создаёт новую ветку, фигуры прыгают между временами, а кот Шрёдингера стоит в двух клетках сразу. Тёмно-зелёное поле с сеткой досок, комнаты по коду, бот и игра за одним компьютером. Похоже на 5D-шахматы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c211d;--bg2:#102b26;--panel:#133630;--panel2:#184139;--line:#24534a;--ink:#efe9d8;--mu:#a5bdb3;--acc:#ff6a4a;--acc2:#ffd27a;--good:#6fe3b0;--bad:#ff5a52}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+.btn:hover{border-color:var(--acc2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1d0d08}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{min-height:34px;padding:0 11px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+input[type=text]{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#0a1c18;font-size:16px;width:100%}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;margin:0;line-height:1.08;font-weight:700}
+.muted{color:var(--mu)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+claude-header{display:flex;align-items:center;gap:10px;padding:8px max(16px,2vw);background:#0a1b18;border-bottom:1px solid var(--line);min-height:54px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:800;font-size:16px;white-space:nowrap}
+.brand svg{flex:none}
+#hdrInfo{flex:1;display:flex;align-items:center;gap:8px;overflow:hidden;color:var(--mu);font-size:13px;white-space:nowrap}
+.hb{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:700}
+.hb:hover{border-color:var(--acc2)}
+@media (max-width:560px){.brand span{display:none}}
+</style>
+<div id="shell">
+<claude-header>
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#ff6a4a"/><path d="M6 20c4-1 6-5 9-5s5 4 9 5M6 10c4 1 6 5 9 5s5-4 9-5" stroke="#0c211d" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="15" r="2.6" fill="#ffd27a"/></svg><span>Шахматы Мультивселенной</span></div>
+  <div id="hdrInfo"></div>
+  <button class="hb" id="bRules" type="button">Правила</button>
+  <button class="hb" id="bSettings" type="button">Настройки</button>
+</claude-header>
+
+<style>
+.screen{height:100%;overflow:auto}
+#home{background:radial-gradient(1200px 600px at 75% 20%,#1b4a40 0%,transparent 60%),linear-gradient(180deg,#0f2925,#0a1c18)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(20px,4vw,56px) max(16px,5vw) 18px;max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+.hero p{font-size:17px;color:var(--mu);max-width:56ch;margin:14px 0 0}
+#heroArt{width:100%;aspect-ratio:16/11;display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;padding:0 max(16px,5vw) 40px;max-width:1240px;margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:17px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:10px}
+#roomList{display:grid;gap:8px;margin-top:10px;max-height:260px;overflow:auto}
+.roomRow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0d2420;border:1px solid var(--line)}
+.roomRow b{font-family:Unbounded,sans-serif;letter-spacing:.06em}
+.roomRow .sp{flex:1}
+.netNote{font-size:13.5px;color:var(--mu);background:#0d2420;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.netNote.warn{color:#ffd9a8;border-color:#8a5a2a}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}#heroArt{max-height:240px}}
+</style>
+<section id="home" class="screen">
+  <div class="hero">
+    <div>
+      <h1>Шахматы, где у времени есть ветки</h1>
+      <p>Каждый ход — новый кадр доски. Сходи в прошлом — и вселенная раздвоится. Фигуры прыгают между временами, кот Шрёдингера стоит в двух клетках сразу, а шах в любой ветке — это шах везде.</p>
+      <div class="row" style="margin-top:22px"><button class="btn pri" id="bQuick" type="button">Играть с ботом</button><button class="btn" id="bLocal" type="button">За одним компьютером</button><button class="btn" id="bResume" type="button" hidden>Продолжить партию</button></div>
+    </div>
+    <canvas id="heroArt" aria-label="Схема: доска раздваивается на две ветки времени"></canvas>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>Онлайн с друзьями</h3>
+      <div class="stack">
+        <label class="muted" for="nick" style="font-size:13px">Твой ник</label>
+        <input type="text" id="nick" maxlength="18" autocomplete="off" placeholder="Например, Азиз">
+        <div id="netStatus" class="netNote">Подключаюсь к онлайну…</div>
+        <div class="row"><button class="btn pri" id="bCreate" type="button" disabled>Создать комнату</button></div>
+        <div class="row"><input type="text" id="joinCode" maxlength="6" autocomplete="off" placeholder="Код комнаты" style="flex:1;text-transform:uppercase;letter-spacing:.12em"><button class="btn" id="bJoin" type="button" disabled>Войти</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Открытые комнаты и твои игры</h3>
+      <div id="roomList"><div class="muted" style="font-size:14px">Пока пусто. Создай комнату — она появится здесь у друзей.</div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#lobby{display:grid;place-items:start center;padding:clamp(16px,4vw,48px) 16px}
+.lobbyBox{width:min(720px,100%);display:grid;gap:16px}
+.codeBig{font-family:Unbounded,sans-serif;font-size:clamp(34px,7vw,56px);font-weight:800;letter-spacing:.14em;color:var(--acc2)}
+.seat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.chip{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #0006;box-shadow:inset 0 -3px 0 #0003}
+.seat .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .nm small{font-weight:600;color:var(--mu);margin-left:6px}
+.optsLine{display:flex;flex-wrap:wrap;gap:6px}
+.tag{padding:4px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--mu)}
+</style>
+<section id="lobby" class="screen" hidden>
+  <div class="lobbyBox">
+    <div class="row" style="justify-content:space-between"><div><div class="muted">Код комнаты</div><div class="codeBig" id="lbCode">-----</div></div><div class="row"><button class="btn" id="bCopyCode" type="button">Скопировать код</button></div></div>
+    <div class="optsLine" id="lbOpts"></div>
+    <div class="stack" id="lbSeats"></div>
+    <div id="lbNote" class="netNote">Друзья заходят по этой же ссылке → «Войти» с кодом или из списка комнат. Владелец игры должен пригласить их по email с ролью «Редактор» в меню «Поделиться» — иначе они смогут только смотреть.</div>
+    <div class="row" style="justify-content:space-between"><button class="btn" id="bLeaveLobby" type="button">Выйти в меню</button><button class="btn pri" id="bStart" type="button" disabled>Начать игру</button></div>
+  </div>
+</section>
+
+<style>
+#game{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:100%;overflow:hidden}
+#stage{position:relative;overflow:hidden;background:#081613;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#cv.panning{cursor:grabbing}
+.zoombar{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zb{width:44px;height:44px;border-radius:12px;background:#0d2420e6;border:1px solid var(--line);font-weight:800;font-size:18px;display:grid;place-items:center}
+.zb.wide{width:auto;padding:0 12px;font-size:13px}
+.zb:hover{border-color:var(--acc2)}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 20px #0006}
+#banner.check{background:var(--bad);color:#fff;animation:pulse 1s ease-in-out infinite}
+#banner.info{background:#0d2420ee;border:1px solid var(--line)}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.04)}}
+#side{background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#sideScroll{flex:1;overflow:auto;padding:14px;display:grid;gap:12px;align-content:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.box h3{font-size:13px;margin-bottom:8px;color:var(--mu);font-family:Manrope,sans-serif;font-weight:800}
+#turnBox{display:flex;align-items:center;gap:10px}
+#turnBox .big{font-weight:800;font-size:16px}
+.pl{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px}
+.pl.cur{background:#ffffff10;outline:1px solid #ffffff22}
+.pl.out{opacity:.45}
+.pl .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .nm small{display:block;font-weight:600;color:var(--mu);font-size:12px}
+.pl .clk{font-variant-numeric:tabular-nums;font-weight:800;font-size:15px;padding:3px 8px;border-radius:8px;background:#0a1c18}
+.pl .clk.low{color:var(--bad)}
+.dot{width:8px;height:8px;border-radius:50%;background:#567;flex:none}
+.dot.on{background:var(--good)}
+#selBox p{margin:0 0 8px;font-size:13.5px;color:var(--mu)}
+#log{display:grid;gap:3px;max-height:280px;overflow:auto;font-size:13px}
+.lg{display:flex;gap:7px;align-items:baseline;padding:3px 4px;border-radius:6px}
+.lg .n{color:var(--mu);font-variant-numeric:tabular-nums;min-width:2.2em}
+.lg i{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px);border:1px solid #0006}
+.lg.sys{color:var(--acc2);font-weight:700}
+.tlr{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;border-radius:9px;font-size:13px;min-height:36px}
+.tlr:hover{background:#ffffff10}.tlr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tlr b{color:var(--acc2);font-size:12px;white-space:nowrap}
+.tlr i{width:10px;height:10px;border-radius:50%;flex:none}.tlr.ck{background:#ff5a5233;outline:1px solid var(--bad)}
+.sideBtns{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--line)}
+@media (max-width:860px){#game{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(180px,38%)}#side{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<section id="game" class="screen" hidden>
+  <div id="stage">
+    <canvas id="cv" tabindex="0" aria-label="Мультивселенная: все доски партии"></canvas>
+    <div id="banner" hidden></div>
+    <div class="zoombar">
+      <button class="zb wide" id="zPresent" type="button" title="Показать последние кадры всех веток (клавиша Home)">К настоящему</button>
+      <button class="zb wide" id="zFit" type="button" title="Показать всю партию">Всё</button>
+      <button class="zb" id="zOut" type="button" aria-label="Отдалить">−</button>
+      <button class="zb" id="zIn" type="button" aria-label="Приблизить">+</button>
+    </div>
+  </div>
+  <aside id="side">
+    <div id="sideScroll">
+      <div class="box"><div id="turnBox"><span class="chip" id="turnChip"></span><div><div class="big" id="turnText">—</div><div class="muted" id="turnSub" style="font-size:12.5px"></div></div></div></div>
+      <div class="box" id="selBox" hidden><h3>Выбранная фигура</h3><p id="selText"></p><div class="row"><button class="btn sm" id="bSplit" type="button" hidden>Раздвоить кота</button><button class="btn sm" id="bDesel" type="button">Снять выбор</button></div></div>
+      <div class="box"><h3>Игроки</h3><div id="players"></div></div>
+      <div class="box"><h3>Ветки времени — нажми, чтобы перейти</h3><div id="tlList"></div></div>
+      <div class="box"><h3 id="logTitle">Ходы</h3><div id="log"></div></div>
+    </div>
+    <div class="sideBtns"><button class="btn sm danger" id="bResign" type="button">Сдаться</button><button class="btn sm" id="bReclaim" type="button" hidden>Вернуться в игру</button><button class="btn sm" id="bMenu" type="button">В меню</button></div>
+  </aside>
+</section>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#030b09cc;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.show{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;box-shadow:0 30px 80px #000a}
+.mbox h2{font-size:22px;margin-bottom:14px}
+.fld{margin:14px 0}
+.fld>div:first-child{font-weight:800;font-size:13px;color:var(--mu);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 13px;border-radius:10px;background:#0d2420;border:1px solid var(--line);font-weight:700;font-size:14px}
+.seg button.on{background:var(--acc2);border-color:var(--acc2);color:#2a1a00}
+.seats{display:grid;gap:6px}
+.sr{display:flex;align-items:center;gap:10px}
+.sr .nm{flex:1;font-weight:700}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.rules p,.rules li{font-size:14.5px;color:#d9e4dc}
+.rules h3{font-size:15px;margin:16px 0 6px;color:var(--acc2)}
+.rules ul{padding-left:20px;margin:6px 0}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{width:52px;height:30px;border-radius:20px;background:#0a1c18;border:1px solid var(--line);position:relative;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#6c847b;transition:.15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:25px;background:#fff}
+.promo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.promo button{aspect-ratio:1;border-radius:14px;background:#e9e4d4;border:2px solid transparent;display:grid;place-items:center}
+.promo button:hover{border-color:var(--acc)}
+.promo canvas{width:80%;height:80%}
+</style>
+<div class="modal" id="mSetup"><div class="mbox">
+  <h2 id="setupTitle">Новая игра</h2>
+  <div class="fld"><div>Режим</div><div class="seg" id="sMode"></div></div>
+  <div class="fld"><div>Таймер на игрока</div><div class="seg" id="sTimer"></div></div>
+  <div class="fld"><div>Максимум веток времени</div><div class="seg" id="sTL"></div></div>
+  <div class="fld"><div>Кот Шрёдингера</div><div class="seg" id="sCats"></div></div>
+  <div class="fld" id="sChatF"><div>Чат в комнате</div><div class="seg" id="sChat"></div></div>
+  <div class="fld" id="sSeatsF"><div>Кто играет</div><div class="seats" id="sSeats"></div></div>
+  <div class="mfoot"><button class="btn" data-close type="button">Отмена</button><button class="btn pri" id="bSetupGo" type="button">Начать</button></div>
+</div></div>
+
+<div class="modal" id="mRules"><div class="mbox rules">
+  <h2>Как играть</h2>
+  <p>Обычные шахматы плюс два новых измерения: <b>время</b> и <b>ветки</b>. Каждый ход добавляет новый кадр доски справа. Последний кадр каждой ветки — её «настоящее».</p>
+  <h3>Твой ход</h3>
+  <ul><li>За очередь — <b>один ход на любой доске</b>.</li>
+  <li>Ход на последнем кадре ветки — ветка продолжается.</li>
+  <li>Ход на любом <b>старом кадре</b> — рождается <b>новая ветка</b> (вселенная раздваивается). Сколько веток можно, выбирают при создании игры.</li>
+  <li>Фигура из настоящего может <b>прыгнуть во времени</b>: в прошлый кадр или в соседнюю ветку. Прыжок в прошлое тоже создаёт ветку.</li></ul>
+  <h3>Как ходят по времени</h3>
+  <ul><li>Оси: две по доске, <b>время</b> (влево — прошлое) и <b>ветка</b> (вверх-вниз).</li>
+  <li>Ладья — по одной оси, слон — поровну по двум, ферзь — поровну по любым, король — на 1 по любым, конь — 2 и 1 по любым двум осям. Пешка ходит только по своей доске.</li>
+  <li>Путь сквозь кадры должен быть свободен.</li></ul>
+  <h3>Шах во всех временах</h3>
+  <ul><li>Шах в любой ветке — это шах сейчас. Ход, после которого твоему королю где-то шах, запрещён.</li>
+  <li>Нет хода, убирающего все шахи, — <b>мат</b>. В игре на троих-четверых игрок выбывает, его фигуры сереют и их можно бить. В 2 на 2 проигрывает команда.</li>
+  <li>Пат: вдвоём — ничья, втроём-вчетвером — пропуск хода.</li></ul>
+  <h3>Кот Шрёдингера 🐈</h3>
+  <ul><li>Ходит как король, в том числе по времени.</li>
+  <li>Кнопка «Раздвоить кота» — он встаёт в <b>две соседние клетки сразу</b> (полупрозрачный, с «?»). Каждая копия ходит на 1 клетку по своей доске.</li>
+  <li>Если на копию нападают или копия бьёт сама — кот «схлопывается»: 50 на 50, настоящий он тут или во второй клетке.</li>
+  <li>Раздвоенный кот не даёт шах — никто не знает, где он.</li></ul>
+  <h3>Ещё</h3>
+  <ul><li>Есть рокировка и превращение пешки у края поля. Взятия на проходе нет.</li>
+  <li>Поле таскается мышкой или пальцем, колесо — зум, «К настоящему» — показать последние кадры.</li></ul>
+  <div class="mfoot"><button class="btn pri" data-close type="button">Понятно</button></div>
+</div></div>
+
+<div class="modal" id="mSettings"><div class="mbox">
+  <h2>Настройки</h2>
+  <div id="prefList"></div>
+  <div class="mfoot"><button class="btn pri" data-close type="button">Готово</button></div>
+</div></div>
+
+<div class="modal" id="mPromo"><div class="mbox" style="width:min(420px,100%)">
+  <h2>Во что превратить пешку?</h2>
+  <div class="promo" id="promoBtns"></div>
+  <div class="mfoot"><button class="btn" data-close type="button">Отмена</button></div>
+</div></div>
+
+<div class="modal" id="mOver"><div class="mbox" style="text-align:center">
+  <h2 id="overTitle">Партия окончена</h2>
+  <p id="overText" class="muted" style="font-size:16px"></p>
+  <div class="mfoot" style="justify-content:center"><button class="btn" data-close type="button">Посмотреть доску</button><button class="btn pri" id="bOverMenu" type="button">В меню</button></div>
+</div></div>
+
+<div class="modal" id="mConfirm"><div class="mbox" style="width:min(420px,100%)">
+  <h2 id="cfTitle">Точно?</h2><p id="cfText" class="muted"></p>
+  <div class="mfoot"><button class="btn" data-close type="button">Нет</button><button class="btn pri" id="cfYes" type="button">Да</button></div>
+</div></div>
+
+<style>
+#chatBtn{position:fixed;right:18px;bottom:76px;width:56px;height:56px;border-radius:50%;background:var(--acc);color:#1d0d08;display:grid;place-items:center;box-shadow:0 10px 30px #0008;z-index:30}
+@media (max-width:700px){#chatBtn{width:46px;height:46px;right:10px;bottom:70px}}
+#chatBtn .badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#a0271a;font-weight:800;font-size:12px;display:grid;place-items:center}
+#chatPanel{position:fixed;right:18px;bottom:142px;width:min(340px,calc(100% - 36px));height:min(420px,60vh);background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;z-index:31;box-shadow:0 20px 60px #000a}
+#chatHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:800}
+#chatMsgs{flex:1;overflow:auto;padding:10px 12px;display:grid;gap:7px;align-content:start;font-size:14px}
+.cm b{margin-right:6px}
+.cm span{overflow-wrap:anywhere}
+#chatForm{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#081613;border:1px solid var(--acc2);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:min(90vw,520px);text-align:center;font-weight:700}
+#toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+<button id="chatBtn" type="button" aria-label="Открыть чат" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="badge" id="chatBadge" hidden>0</span></button>
+<div id="chatPanel" hidden>
+  <div id="chatHead">Чат комнаты<button class="hb" id="chatClose" type="button">Закрыть</button></div>
+  <div id="chatMsgs"></div>
+  <form id="chatForm"><input type="text" id="chatIn" maxlength="300" autocomplete="off" placeholder="Сообщение…"><button class="btn sm pri" type="submit">→</button></form>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* Движок «Шахмат Мультивселенной». Чистый JS без DOM. */
+(function (root) {
+'use strict';
+const PN = 1, KN = 2, BI = 3, RK = 4, QU = 5, KG = 6, CT = 7;
+const ty = c => c & 7, ow = c => (c >> 3) & 3, mvd = c => (c >> 5) & 1, qd = c => c >>> 6;
+const mk = (t, o, m, q) => t | (o << 3) | (m ? 32 : 0) | ((q || 0) << 6);
+const VAL = [0, 1, 3, 3.2, 5, 9, 0, 2.5];
+
+const DIRS = [];
+for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) for (let d = -1; d <= 1; d++) {
+  const k = (a !== 0) + (b !== 0) + (c !== 0) + (d !== 0);
+  if (k) DIRS.push({ v: [a, b, c, d], k, tm: c !== 0 || d !== 0 });
+}
+const ROOKD = DIRS.filter(d => d.k === 1), BISHD = DIRS.filter(d => d.k === 2), PLANE = DIRS.filter(d => !d.tm);
+const KNIGHT = [];
+for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+  if (i === j) continue;
+  for (const si of [-2, 2]) for (const sj of [-1, 1]) { const v = [0, 0, 0, 0]; v[i] = si; v[j] = sj; KNIGHT.push({ v, tm: v[2] !== 0 || v[3] !== 0 }); }
+}
+
+const MODES = {
+  duel: { layout: 'duel', players: [0, 1], teams: null },
+  ffa3: { layout: 'cross', players: [0, 1, 2], teams: null },
+  ffa4: { layout: 'cross', players: [0, 1, 2, 3], teams: null },
+  team: { layout: 'cross', players: [0, 1, 2, 3], teams: [0, 1, 0, 1] },
+};
+
+function newGame(opt) {
+  const m = MODES[opt.mode] || MODES.duel;
+  const duel = m.layout === 'duel';
+  const W = duel ? 8 : 14, H = W;
+  const valid = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+    valid[y * W + x] = duel ? 1 : (((x < 3 || x > 10) && (y < 3 || y > 10)) ? 0 : 1);
+  const fwd = duel ? [[0, -1], [0, 1]] : [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const cfg = { mode: opt.mode || 'duel', layout: m.layout, W, H, players: m.players.slice(), teams: m.teams, fwd,
+    maxTL: Math.max(1, opt.maxTL || 4), cats: opt.cats !== false, seed: (opt.seed >>> 0) || 12345 };
+  const b = new Int32Array(W * H);
+  const put = (x, y, t, o) => { b[y * W + x] = mk(t, o, 0, 0); };
+  const A = [RK, KN, BI, QU, KG, BI, KN, RK], Bk = [RK, KN, BI, KG, QU, BI, KN, RK];
+  if (duel) {
+    for (let x = 0; x < 8; x++) { put(x, 7, A[x], 0); put(x, 6, PN, 0); put(x, 0, A[x], 1); put(x, 1, PN, 1); }
+    if (cfg.cats) { put(2, 6, CT, 0); put(2, 1, CT, 1); }
+  } else {
+    const P = m.players;
+    for (let i = 0; i < 8; i++) {
+      if (P.includes(0)) { put(3 + i, 13, A[i], 0); put(3 + i, 12, PN, 0); }
+      if (P.includes(2)) { put(3 + i, 0, Bk[i], 2); put(3 + i, 1, PN, 2); }
+      if (P.includes(1)) { put(0, 3 + i, A[i], 1); put(1, 3 + i, PN, 1); }
+      if (P.includes(3)) { put(13, 3 + i, Bk[i], 3); put(12, 3 + i, PN, 3); }
+    }
+    if (cfg.cats) {
+      if (P.includes(0)) put(5, 12, CT, 0);
+      if (P.includes(2)) put(8, 1, CT, 2);
+      if (P.includes(1)) put(1, 8, CT, 1);
+      if (P.includes(3)) put(12, 5, CT, 3);
+    }
+  }
+  const alive = [false, false, false, false];
+  for (const p of m.players) alive[p] = true;
+  return { cfg, valid, tls: [{ start: 0, parent: null, b: [b], by: -1 }], turn: m.players[0], alive, out: {}, ply: 0, over: null, check: false, last: null };
+}
+
+/* --- доступ --- */
+function bAt(S, l, t) { const tl = S.tls[l]; if (!tl) return null; const i = t - tl.start; return (i >= 0 && i < tl.b.length) ? tl.b[i] : null; }
+function headT(S, l) { const tl = S.tls[l]; return tl.start + tl.b.length - 1; }
+function inb(S, x, y) { const W = S.cfg.W; return x >= 0 && y >= 0 && x < W && y < S.cfg.H && S.valid[y * W + x] === 1; }
+function teammate(S, p, o) { return !!S.cfg.teams && S.cfg.teams[o] === S.cfg.teams[p]; }
+function enemyActive(S, p, o) { return o !== p && S.alive[o] && !teammate(S, p, o); }
+/* 0 пусто, 1 взятие, -1 нельзя */
+function landing(S, p, c) {
+  if (!c) return 0; const o = ow(c);
+  if (o === p || teammate(S, p, o)) return -1;
+  if (ty(c) === KG && S.alive[o]) return -1;
+  return 1;
+}
+
+/* --- атаки (только фигуры на последних кадрах) --- */
+function attacked(S, l, t, x, y, p) {
+  const W = S.cfg.W;
+  for (const D of DIRS) {
+    const v = D.v;
+    for (let s = 1; ; s++) {
+      const x2 = x + v[0] * s, y2 = y + v[1] * s;
+      if (!inb(S, x2, y2)) break;
+      const l2 = l + v[3] * s, t2 = t + v[2] * s;
+      const b = bAt(S, l2, t2); if (!b) break;
+      const c = b[y2 * W + x2]; if (!c) continue;
+      const o = ow(c), T = ty(c);
+      if (enemyActive(S, p, o) && t2 === headT(S, l2) && !(T === CT && qd(c) > 0)) {
+        if (T === QU) return true;
+        if (T === RK && D.k === 1) return true;
+        if (T === BI && D.k === 2) return true;
+        if (s === 1 && (T === KG || T === CT)) return true;
+      }
+      break;
+    }
+  }
+  for (const K of KNIGHT) {
+    const v = K.v, x2 = x + v[0], y2 = y + v[1];
+    if (!inb(S, x2, y2)) continue;
+    const l2 = l + v[3], t2 = t + v[2];
+    const b = bAt(S, l2, t2); if (!b) continue;
+    const c = b[y2 * W + x2];
+    if (c && ty(c) === KN && enemyActive(S, p, ow(c)) && t2 === headT(S, l2)) return true;
+  }
+  const b = bAt(S, l, t);
+  for (const o of S.cfg.players) {
+    if (!enemyActive(S, p, o)) continue;
+    const f = S.cfg.fwd[o], px = f[1] !== 0 ? 1 : 0, py = f[0] !== 0 ? 1 : 0;
+    for (const sg of [-1, 1]) {
+      const x2 = x - f[0] + px * sg, y2 = y - f[1] + py * sg;
+      if (!inb(S, x2, y2)) continue;
+      const c = b[y2 * W + x2];
+      if (c && ty(c) === PN && ow(c) === o) return true;
+    }
+  }
+  return false;
+}
+function checkList(S, p, first) {
+  const res = [], W = S.cfg.W, N = W * S.cfg.H;
+  for (let l = 0; l < S.tls.length; l++) {
+    const t = headT(S, l), b = bAt(S, l, t);
+    for (let i = 0; i < N; i++) {
+      const c = b[i];
+      if (c && ty(c) === KG && ow(c) === p && attacked(S, l, t, i % W, (i / W) | 0, p)) {
+        res.push([l, t, i % W, (i / W) | 0]);
+        if (first) return res;
+      }
+    }
+  }
+  return res;
+}
+const inCheck = (S, p) => checkList(S, p, true).length > 0;
+
+/* --- генерация ходов --- */
+function genFrom(S, l, t, x, y, out, wantSplits) {
+  out = out || [];
+  const b = bAt(S, l, t); if (!b) return out;
+  const W = S.cfg.W, c = b[y * W + x]; if (!c) return out;
+  const p = ow(c), T = ty(c);
+  if (!S.alive[p]) return out;
+  const head = t === headT(S, l), canBr = S.tls.length < S.cfg.maxTL;
+  if (!head && !canBr) return out;
+  const f = [l, t, x, y];
+  const add = (l2, t2, x2, y2, ex) => { const m = { p, f, to: [l2, t2, x2, y2] }; if (ex) Object.assign(m, ex); out.push(m); };
+  const slide = (dirs, max) => {
+    for (const D of dirs) {
+      if (D.tm && !head) continue;
+      const v = D.v, same = !D.tm;
+      for (let s = 1; s <= max; s++) {
+        const x2 = x + v[0] * s, y2 = y + v[1] * s;
+        if (!inb(S, x2, y2)) break;
+        const l2 = l + v[3] * s, t2 = t + v[2] * s;
+        const b2 = same ? b : bAt(S, l2, t2); if (!b2) break;
+        const lr = landing(S, p, b2[y2 * W + x2]);
+        if (lr < 0) break;
+        if (same || canBr || t2 === headT(S, l2)) add(l2, t2, x2, y2);
+        if (lr === 1) break;
+      }
+    }
+  };
+  if (T === RK) slide(ROOKD, 99);
+  else if (T === BI) slide(BISHD, 99);
+  else if (T === QU) slide(DIRS, 99);
+  else if (T === KN) {
+    for (const K of KNIGHT) {
+      if (K.tm && !head) continue;
+      const v = K.v, x2 = x + v[0], y2 = y + v[1];
+      if (!inb(S, x2, y2)) continue;
+      const l2 = l + v[3], t2 = t + v[2];
+      const b2 = K.tm ? bAt(S, l2, t2) : b; if (!b2) continue;
+      if (landing(S, p, b2[y2 * W + x2]) < 0) continue;
+      if (!K.tm || canBr || t2 === headT(S, l2)) add(l2, t2, x2, y2);
+    }
+  } else if (T === PN) {
+    const fx = S.cfg.fwd[p][0], fy = S.cfg.fwd[p][1], px = fy !== 0 ? 1 : 0, py = fx !== 0 ? 1 : 0;
+    const addP = (x2, y2) => { if (!inb(S, x2 + fx, y2 + fy)) { for (const pr of [QU, RK, BI, KN]) add(l, t, x2, y2, { pr }); } else add(l, t, x2, y2); };
+    const x1 = x + fx, y1 = y + fy;
+    if (inb(S, x1, y1) && !b[y1 * W + x1]) {
+      addP(x1, y1);
+      const x2 = x1 + fx, y2 = y1 + fy;
+      if (!mvd(c) && inb(S, x2, y2) && !b[y2 * W + x2]) addP(x2, y2);
+    }
+    for (const sg of [-1, 1]) {
+      const cx = x1 + px * sg, cy = y1 + py * sg;
+      if (!inb(S, cx, cy)) continue;
+      const c2 = b[cy * W + cx];
+      if (c2 && landing(S, p, c2) === 1) addP(cx, cy);
+    }
+  } else if (T === KG) {
+    slide(DIRS, 1);
+    if (head && !mvd(c)) {
+      const fx = S.cfg.fwd[p][0], fy = S.cfg.fwd[p][1], ax = fx === 0 ? 1 : 0, ay = fy === 0 ? 1 : 0;
+      for (const s of [-1, 1]) {
+        let k = 1, found = false;
+        for (; ; k++) {
+          const xx = x + ax * s * k, yy = y + ay * s * k;
+          if (!inb(S, xx, yy)) break;
+          const cc = b[yy * W + xx];
+          if (cc) { found = ty(cc) === RK && ow(cc) === p && !mvd(cc); break; }
+        }
+        if (!found || k < 3) continue;
+        if (attacked(S, l, t, x, y, p) || attacked(S, l, t, x + ax * s, y + ay * s, p)) continue;
+        add(l, t, x + 2 * ax * s, y + 2 * ay * s, { cs: 1 });
+      }
+    }
+  } else if (T === CT) {
+    if (qd(c) > 0) {
+      for (const D of PLANE) {
+        const x2 = x + D.v[0], y2 = y + D.v[1];
+        if (!inb(S, x2, y2)) continue;
+        if (landing(S, p, b[y2 * W + x2]) >= 0) add(l, t, x2, y2);
+      }
+    } else {
+      slide(DIRS, 1);
+      if (wantSplits) {
+        const nb = [];
+        for (const D of PLANE) { const x2 = x + D.v[0], y2 = y + D.v[1]; if (inb(S, x2, y2) && !b[y2 * W + x2]) nb.push([x2, y2]); }
+        for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++) add(l, t, nb[i][0], nb[i][1], { s2: nb[j] });
+      }
+    }
+  }
+  return out;
+}
+
+/* --- случайность (одинаковая у всех клиентов) --- */
+function rolls(S) {
+  let h = (S.cfg.seed ^ Math.imul(S.ply + 1, 0x9E3779B1)) >>> 0;
+  const r = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return [r(), r()];
+}
+
+function freeQ(nb) { let m = 0; for (let i = 0; i < nb.length; i++) if (nb[i] && ty(nb[i]) === CT) m = Math.max(m, qd(nb[i])); return m + 1; }
+function ghostsOp(nb, q, o, except, collapse) {
+  for (let i = 0; i < nb.length; i++) {
+    const c = nb[i];
+    if (i !== except && c && ty(c) === CT && ow(c) === o && qd(c) === q) nb[i] = collapse ? (c & 63) : 0;
+  }
+}
+function isRandom(S, mv) {
+  if (mv.s2) return false;
+  const W = S.cfg.W, sc = bAt(S, mv.f[0], mv.f[1])[mv.f[3] * W + mv.f[2]];
+  const tc = bAt(S, mv.to[0], mv.to[1])[mv.to[3] * W + mv.to[2]];
+  return (ty(sc) === CT && qd(sc) > 0 && tc !== 0) || (tc !== 0 && ty(tc) === CT && qd(tc) > 0);
+}
+
+/* --- применение хода (без смены очереди) --- */
+function apply(S, mv, rr) {
+  rr = rr || rolls(S);
+  const W = S.cfg.W;
+  const ns = Object.assign({}, S);
+  ns.tls = S.tls.slice(); ns.alive = S.alive.slice(); ns.out = Object.assign({}, S.out);
+  const [l1, t1, x1, y1] = mv.f, [l2, t2, x2, y2] = mv.to;
+  const i1 = y1 * W + x1, i2 = y2 * W + x2;
+  const sb = bAt(S, l1, t1), c = sb[i1], p = ow(c);
+  const head1 = t1 === headT(S, l1), same = l1 === l2 && t1 === t2;
+  const ev = { mv, piece: c, cap: 0, branch: -1, branch2: -1, q: null, cs: 0, promo: 0 };
+  const nb1 = sb.slice(), nb2 = same ? nb1 : bAt(S, l2, t2).slice();
+  const dstHead = same ? head1 : t2 === headT(S, l2);
+  if (mv.s2) {
+    const q = freeQ(nb1);
+    nb1[i1] = 0;
+    nb1[i2] = mk(CT, p, 1, q);
+    nb1[mv.s2[1] * W + mv.s2[0]] = mk(CT, p, 1, q);
+    ev.q = 'split';
+  } else {
+    nb1[i1] = 0;
+    let piece = c | 32;
+    const tgt = nb2[i2];
+    let ri = 0;
+    if (ty(c) === CT && qd(c) > 0 && tgt) {
+      const real = rr[ri++] < 0.5;
+      if (real) { ghostsOp(nb1, qd(c), p, -1, false); piece = piece & 63; ev.q = 'real'; }
+      else { ghostsOp(nb1, qd(c), p, -1, true); piece = 0; ev.q = 'fake'; }
+    }
+    if (piece) {
+      if (tgt) {
+        if (ty(tgt) === CT && qd(tgt) > 0) {
+          const real = rr[ri++] < 0.5;
+          if (real) { ghostsOp(nb2, qd(tgt), ow(tgt), i2, false); ev.cap = tgt & 63; ev.tq = 'real'; }
+          else { ghostsOp(nb2, qd(tgt), ow(tgt), i2, true); ev.tq = 'fake'; }
+        } else ev.cap = tgt;
+      }
+      if (mv.pr) { piece = mk(mv.pr, p, 1, 0); ev.promo = mv.pr; }
+      nb2[i2] = piece;
+      if (ty(c) === KG && same && Math.abs(x2 - x1) + Math.abs(y2 - y1) === 2 && (x1 === x2 || y1 === y2)) {
+        const sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+        let xx = x2 + sx, yy = y2 + sy;
+        while (inb(S, xx, yy) && !nb2[yy * W + xx]) { xx += sx; yy += sy; }
+        const ri2 = yy * W + xx, rc = nb2[ri2];
+        nb2[ri2] = 0; nb2[(y1 + sy) * W + (x1 + sx)] = rc | 32;
+        ev.cs = 1;
+      }
+    }
+  }
+  const append = (l, nb) => { const o = ns.tls[l]; ns.tls[l] = { start: o.start, parent: o.parent, by: o.by, b: o.b.concat([nb]) }; };
+  const branch = (l, t, nb) => { ns.tls.push({ start: t + 1, parent: [l, t], by: p, b: [nb] }); return ns.tls.length - 1; };
+  if (same) { if (head1) append(l1, nb1); else ev.branch = branch(l1, t1, nb1); }
+  else { append(l1, nb1); if (dstHead) append(l2, nb2); else ev.branch = branch(l2, t2, nb2); }
+  ns.last = ev;
+  return ns;
+}
+
+const OUTS1 = [null], OUTS4 = [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]];
+function isLegal(S, mv) {
+  const outs = isRandom(S, mv) ? OUTS4 : OUTS1;
+  for (const rr of outs) { const ns = apply(S, mv, rr || [0.5, 0.5]); if (inCheck(ns, mv.p)) return false; }
+  return true;
+}
+function legalFrom(S, l, t, x, y, splits) { return genFrom(S, l, t, x, y, [], splits).filter(m => isLegal(S, m)); }
+
+function eachPiece(S, p, headsOnly, fn) {
+  const W = S.cfg.W, N = W * S.cfg.H;
+  for (let l = 0; l < S.tls.length; l++) {
+    const tl = S.tls[l], h = headT(S, l);
+    for (let t = h; t >= tl.start; t--) {
+      if (headsOnly && t !== h) break;
+      const b = bAt(S, l, t);
+      for (let i = 0; i < N; i++) { const c = b[i]; if (c && ow(c) === p) if (fn(l, t, i % W, (i / W) | 0, c) === false) return false; }
+    }
+  }
+  return true;
+}
+function allLegal(S, p, opts) {
+  opts = opts || {};
+  const res = [];
+  eachPiece(S, p, !opts.past, (l, t, x, y) => {
+    if (opts.past && t !== headT(S, l) && opts.pastDepth != null && headT(S, l) - t > opts.pastDepth) return;
+    for (const m of genFrom(S, l, t, x, y, [], opts.splits !== false)) if (isLegal(S, m)) res.push(m);
+  });
+  return res;
+}
+function hasLegal(S, p, chk) {
+  let found = false;
+  eachPiece(S, p, true, (l, t, x, y) => {
+    for (const m of genFrom(S, l, t, x, y, [], true)) if (isLegal(S, m)) { found = true; return false; }
+  });
+  if (found || chk || S.tls.length >= S.cfg.maxTL) return found;
+  eachPiece(S, p, false, (l, t, x, y) => {
+    if (t === headT(S, l)) return;
+    for (const m of genFrom(S, l, t, x, y, [], true)) if (isLegal(S, m)) { found = true; return false; }
+  });
+  return found;
+}
+
+function nextP(S, p) {
+  const P = S.cfg.players; let i = P.indexOf(p);
+  for (let k = 0; k < P.length; k++) { i = (i + 1) % P.length; if (S.alive[P[i]]) return P[i]; }
+  return p;
+}
+function aliveList(S) { return S.cfg.players.filter(p => S.alive[p]); }
+function eliminate(S, p, why) {
+  if (!S.alive[p]) return;
+  S.alive[p] = false; S.out[p] = why;
+  (S.events = S.events || []).push({ type: 'out', p, why });
+  if (S.cfg.teams) {
+    const tm = S.cfg.teams[p];
+    S.over = { win: S.cfg.players.filter(q => S.cfg.teams[q] !== tm), why };
+    return;
+  }
+  const al = aliveList(S);
+  if (al.length === 1) S.over = { win: al, why };
+  else if (al.length === 0) S.over = { draw: true, why };
+  if (!S.over && S.turn === p) S.turn = nextP(S, p);
+}
+function settle(S) {
+  let skips = 0, guard = 0;
+  while (!S.over && guard++ < 12) {
+    if (S.ply >= 1500) { S.over = { draw: true, why: 'limit' }; break; }
+    const p = S.turn, chk = inCheck(S, p);
+    S.check = chk;
+    if (hasLegal(S, p, chk)) return S;
+    if (chk) { eliminate(S, p, 'mate'); continue; }
+    const n = aliveList(S).length;
+    if (!S.cfg.teams && n <= 2) { S.over = { draw: true, why: 'stalemate' }; break; }
+    (S.events = S.events || []).push({ type: 'skip', p });
+    if (++skips >= n) { S.over = { draw: true, why: 'stalemate' }; break; }
+    S.turn = nextP(S, p);
+  }
+  return S;
+}
+/* Сыграть ход (обычный или особый: {p, x:'resign'|'timeout'}) */
+function play(S, mv) {
+  let ns;
+  if (mv.x) {
+    ns = Object.assign({}, S); ns.alive = S.alive.slice(); ns.out = Object.assign({}, S.out); ns.last = { special: mv.x, p: mv.p };
+    ns.events = [];
+    ns.ply = S.ply + 1;
+    eliminate(ns, mv.p, mv.x);
+  } else {
+    ns = apply(S, mv, rolls(S));
+    ns.events = [];
+    ns.ply = S.ply + 1; ns.turn = nextP(ns, mv.p);
+  }
+  return settle(ns);
+}
+/* Найти легальный ход, совпадающий с присланным (для проверки онлайн-ходов) */
+function match(S, mv) {
+  if (!mv || S.over) return null;
+  if (mv.x) return (mv.x === 'resign' || mv.x === 'timeout') && S.alive[mv.p] ? { p: mv.p, x: mv.x } : null;
+  if (mv.p !== S.turn || !Array.isArray(mv.f) || !Array.isArray(mv.to)) return null;
+  const [l, t, x, y] = mv.f;
+  const b = bAt(S, l, t); if (!b || !inb(S, x, y)) return null;
+  const c = b[y * S.cfg.W + x]; if (!c || ow(c) !== mv.p) return null;
+  const cand = genFrom(S, l, t, x, y, [], true);
+  for (const m of cand) {
+    if (m.to[0] !== mv.to[0] || m.to[1] !== mv.to[1] || m.to[2] !== mv.to[2] || m.to[3] !== mv.to[3]) continue;
+    if ((m.pr || 0) !== (mv.pr || 0)) continue;
+    const a = m.s2, bb = mv.s2;
+    if (!!a !== !!bb) continue;
+    if (a && !((a[0] === bb[0] && a[1] === bb[1]))) continue;
+    if (isLegal(S, m)) return m;
+  }
+  /* раздвоение может прийти с переставленными клетками */
+  if (mv.s2) {
+    for (const m of cand) if (m.s2 && m.to[2] === mv.s2[0] && m.to[3] === mv.s2[1] && m.s2[0] === mv.to[2] && m.s2[1] === mv.to[3] && isLegal(S, m)) return m;
+  }
+  return null;
+}
+function slim(mv) { const o = { p: mv.p }; if (mv.x) { o.x = mv.x; return o; } o.f = mv.f.slice(); o.to = mv.to.slice(); if (mv.pr) o.pr = mv.pr; if (mv.s2) o.s2 = mv.s2.slice(); return o; }
+/* Переиграть партию по списку ходов; останавливается на первом недопустимом */
+function replay(opt, moves) {
+  let S = newGame(opt), bad = -1;
+  for (let i = 0; i < moves.length; i++) {
+    const m = match(S, moves[i]);
+    if (!m) { bad = i; break; }
+    S = play(S, m);
+  }
+  return { S, bad };
+}
+
+/* --- бот --- */
+function botMove(S, rnd) {
+  rnd = rnd || Math.random;
+  const p = S.turn, W = S.cfg.W;
+  let moves = allLegal(S, p, { splits: true });
+  if (S.tls.length < S.cfg.maxTL && rnd() < 0.35) {
+    const past = [];
+    eachPiece(S, p, false, (l, t, x, y) => {
+      const h = headT(S, l);
+      if (t === h || h - t > 6) return;
+      for (const m of genFrom(S, l, t, x, y, [], false)) past.push(m);
+    });
+    for (let i = 0; i < 25 && past.length; i++) {
+      const m = past.splice((rnd() * past.length) | 0, 1)[0];
+      if (isLegal(S, m)) moves.push(m);
+    }
+  }
+  if (!moves.length) return null;
+  if (moves.length > 400) { for (let i = moves.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [moves[i], moves[j]] = [moves[j], moves[i]]; } moves = moves.slice(0, 400); }
+  let best = null, bs = -1e9;
+  for (const m of moves) {
+    const src = bAt(S, m.f[0], m.f[1])[m.f[3] * W + m.f[2]];
+    const tgt = bAt(S, m.to[0], m.to[1])[m.to[3] * W + m.to[2]];
+    let sc = rnd() * 0.35;
+    if (tgt) sc += VAL[ty(tgt)] * ((ty(tgt) === CT && qd(tgt) > 0) ? 0.5 : 1) * ((ty(src) === CT && qd(src) > 0) ? 0.5 : 1);
+    if (m.pr) sc += VAL[m.pr] - 1;
+    if (m.s2) sc -= 0.25;
+    if (m.cs) sc += 0.6;
+    const ns = apply(S, m, [0.4, 0.4]);
+    const ev = ns.last;
+    let dl = m.to[0], dt = m.to[1];
+    if (ev.branch >= 0) { dl = ev.branch; dt = ns.tls[dl].start; sc -= 0.6; }
+    else dt = headT(ns, dl);
+    if (!m.s2 && ty(src) !== KG) {
+      const mover = m.pr || ty(src);
+      if (attacked(ns, dl, dt, m.to[2], m.to[3], p)) sc -= VAL[mover] * 0.9;
+    }
+    if (ty(src) === PN) sc += 0.08;
+    for (const o of S.cfg.players) if (enemyActive(S, p, o) && inCheck(ns, o)) { sc += 0.7; break; }
+    if (sc > bs) { bs = sc; best = m; }
+  }
+  return best;
+}
+
+function key(S) {
+  let s = S.turn + '|' + S.alive.join(',') + '|';
+  for (const tl of S.tls) { s += tl.start + ':' + (tl.parent ? tl.parent.join('.') : '-') + ':'; for (const b of tl.b) s += Array.prototype.join.call(b, ',') + ';'; s += '/'; }
+  return s;
+}
+
+const API = { PN, KN, BI, RK, QU, KG, CT, VAL, ty, ow, mvd, qd, mk, MODES, newGame, bAt, headT, inb, attacked, checkList, inCheck,
+  genFrom, legalFrom, allLegal, hasLegal, isLegal, isRandom, apply, play, match, replay, slim, rolls, botMove, key, nextP, aliveList, teammate, enemyActive };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.MVC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+{
+'use strict';
+const E = window.MVC;
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+const now = () => Date.now();
+
+/* ---------- настройки ---------- */
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+const PREF = Object.assign({ sound: true, chat: true, anim: true, follow: true, hints: true, nick: '' }, lsGet('mvc_prefs', {}));
+const savePref = () => lsSet('mvc_prefs', PREF);
+
+/* ---------- цвета и имена ---------- */
+const C4 = ['#e5483b', '#3f7fe6', '#f2c230', '#33b071'], N4 = ['Красные', 'Синие', 'Жёлтые', 'Зелёные'];
+const C2 = ['#f4efe2', '#2c2c35'], N2 = ['Белые', 'Чёрные'];
+const pcol = (cfg, p) => cfg.layout === 'duel' ? C2[p] : C4[p];
+const pside = (cfg, p) => cfg.layout === 'duel' ? N2[p] : N4[p];
+const MODES = [['duel', '1 на 1'], ['ffa3', 'Трое, все против всех'], ['ffa4', 'Четверо, все против всех'], ['team', '2 на 2']];
+const MODE_N = { duel: 2, ffa3: 3, ffa4: 4, team: 4 };
+const modeName = m => (MODES.find(x => x[0] === m) || MODES[0])[1];
+const PNAMES = { 1: 'Пешка', 2: 'Конь', 3: 'Слон', 4: 'Ладья', 5: 'Ферзь', 6: 'Король', 7: 'Кот' };
+const PLET = { 1: '', 2: 'К', 3: 'С', 4: 'Л', 5: 'Ф', 6: 'Кр', 7: 'Кот' };
+const WHY = { mate: 'мат', resign: 'сдался', timeout: 'время вышло', stalemate: 'пат', limit: 'лимит ходов' };
+
+/* ---------- мелочи UI ---------- */
+let toastT = 0;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+function openM(id) { $(id).classList.add('show'); }
+function closeM(id) { $(id).classList.remove('show'); }
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('show'); });
+});
+function confirmBox(title, text, yes) { $('#cfTitle').textContent = title; $('#cfText').textContent = text; $('#cfYes').onclick = () => { closeM('#mConfirm'); yes(); }; openM('#mConfirm'); }
+function show(screen) { for (const s of ['#home', '#lobby', '#game']) $(s).hidden = s !== screen; if (screen === '#game') resize(); updateChatVis(); }
+function seg(el, opts, get, set) {
+  el.innerHTML = '';
+  for (const [v, l] of opts) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l; if (get() === v) b.className = 'on';
+    b.onclick = () => { set(v); seg(el, opts, get, set); };
+    el.appendChild(b);
+  }
+}
+const mmss = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- звук (синтез, без файлов) ---------- */
+const SND = {
+  ac: null,
+  get() { if (!this.ac) { try { this.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } } if (this.ac.state === 'suspended') this.ac.resume(); return this.ac; },
+  tone(f, d, type, vol, at, f2) {
+    const ac = this.get(); if (!ac) return; const t = ac.currentTime + (at || 0);
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  },
+  noise(d, freq, vol, at) {
+    const ac = this.get(); if (!ac) return; const t = ac.currentTime + (at || 0);
+    const len = Math.max(1, Math.floor(ac.sampleRate * d)), buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2; g.gain.value = vol;
+    s.connect(f).connect(g).connect(ac.destination); s.start(t);
+  },
+  play(n) {
+    if (!PREF.sound) return;
+    try {
+      if (n === 'move') { this.noise(0.07, 1900, 0.9); this.tone(190, 0.06, 'sine', 0.15); }
+      else if (n === 'capture') { this.noise(0.14, 900, 1.2); this.tone(120, 0.14, 'triangle', 0.25); }
+      else if (n === 'branch') { this.tone(260, 0.55, 'sine', 0.18, 0, 1250); this.tone(390, 0.5, 'triangle', 0.08, 0.05, 1600); this.noise(0.4, 3000, 0.25, 0.05); }
+      else if (n === 'check') { this.tone(880, 0.13, 'square', 0.08); this.tone(660, 0.2, 'square', 0.08, 0.15); }
+      else if (n === 'quantum') { [660, 990, 1320, 1760].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.1, i * 0.06)); }
+      else if (n === 'turn') { this.tone(523, 0.18, 'sine', 0.12); this.tone(784, 0.25, 'sine', 0.1, 0.1); }
+      else if (n === 'over') { [392, 494, 587, 784].forEach((f, i) => this.tone(f, 0.6, 'sine', 0.09, i * 0.04)); }
+      else if (n === 'msg') { this.tone(1046, 0.09, 'sine', 0.07); }
+    } catch (e) { }
+  }
+};
+
+/* ---------- рисунки фигур ---------- */
+const PATH = {
+  1: 'M50,12 A13,13 0 1,1 49.9,12 Z M39,40 L61,40 L66,47 L59,49 L65,74 L35,74 L41,49 L34,47 Z M26,76 L74,76 L78,89 L22,89 Z',
+  2: 'M30,89 L77,89 L75,77 L69,73 C71,57 73,41 67,29 C61,18 49,12 38,14 L33,6 L29,17 C21,23 15,33 13,43 L17,52 L26,50 L32,46 C34,53 27,58 25,64 C23,71 27,75 31,77 Z',
+  3: 'M50,7 A6,6 0 1,1 49.9,7 Z M50,19 C65,29 71,44 65,58 L61,67 L39,67 L35,58 C29,44 35,29 50,19 Z M35,70 L65,70 L69,78 L31,78 Z M23,80 L77,80 L77,89 L23,89 Z',
+  4: 'M25,15 L36,15 L36,24 L45,24 L45,15 L55,15 L55,24 L64,24 L64,15 L75,15 L75,34 L66,40 L66,70 L74,76 L77,89 L23,89 L26,76 L34,70 L34,40 L25,34 Z',
+  5: 'M17,30 L30,66 L70,66 L83,30 L66,47 L60,19 L50,43 L40,19 L34,47 Z M29,70 L71,70 L75,78 L25,78 Z M21,80 L79,80 L79,89 L21,89 Z',
+  6: 'M46,5 L54,5 L54,13 L62,13 L62,21 L54,21 L54,29 L46,29 L46,21 L38,21 L38,13 L46,13 Z M50,31 C70,31 83,39 79,52 L70,68 L30,68 L21,52 C17,39 30,31 50,31 Z M30,71 L70,71 L74,79 L26,79 Z M21,81 L79,81 L79,90 L21,90 Z',
+  7: 'M22,32 L28,9 L43,25 C48,24 52,24 57,25 L72,9 L78,32 C87,44 87,63 77,75 C68,86 32,86 23,75 C13,63 13,44 22,32 Z'
+};
+const EXTRA = {
+  2: 'M36,26 A3.5,3.5 0 1,1 35.9,26 Z',
+  3: 'M53,31 L45,47 L48,49 L56,33 Z',
+  5: 'M17,23 A6,6 0 1,1 16.9,23 Z M40,12 A6,6 0 1,1 39.9,12 Z M60,12 A6,6 0 1,1 59.9,12 Z M83,23 A6,6 0 1,1 82.9,23 Z',
+  7: 'M38,44 C42,44 44,50 41,56 C39,58 36,58 35,56 C32,50 34,44 38,44 Z M62,44 C66,44 68,50 65,56 C63,58 60,58 59,56 C56,50 58,44 62,44 Z M46,62 L54,62 L50,67 Z'
+};
+const P2D = {}, X2D = {};
+for (const k in PATH) P2D[k] = new Path2D(PATH[k]);
+for (const k in EXTRA) X2D[k] = new Path2D(EXTRA[k]);
+const spriteCache = new Map();
+function pieceColors(cfg, o, alive) {
+  if (!alive) return ['#9aa1a3', '#2c3331'];
+  if (cfg.layout === 'duel') return o === 0 ? ['#f6f1e4', '#2a241c'] : ['#2b2a33', '#ece3cf'];
+  return [C4[o], '#1a1410'];
+}
+function sprite(T, fill, line, px, ghost) {
+  const key = T + fill + line + px + (ghost ? 'g' : '');
+  let c = spriteCache.get(key);
+  if (c) return c;
+  if (spriteCache.size > 600) spriteCache.clear();
+  c = document.createElement('canvas'); c.width = c.height = Math.max(4, Math.ceil(px));
+  const x = c.getContext('2d'); x.scale(c.width / 100, c.width / 100);
+  if (ghost) x.globalAlpha = 0.55;
+  x.lineJoin = 'round'; x.lineWidth = 5;
+  x.fillStyle = '#0005'; x.save(); x.translate(3, 4); x.fill(P2D[T]); x.restore();
+  x.fillStyle = fill; x.fill(P2D[T]);
+  x.save(); x.clip(P2D[T]); const g = x.createLinearGradient(0, 0, 0, 70); g.addColorStop(0, '#ffffff55'); g.addColorStop(1, '#ffffff00'); x.fillStyle = g; x.fillRect(0, 0, 100, 60); x.restore();
+  x.strokeStyle = line; x.stroke(P2D[T]);
+  if (X2D[T]) { x.fillStyle = T === 5 ? fill : line; x.fill(X2D[T]); x.stroke(X2D[T]); if (T === 7) { x.lineWidth = 2.5; x.beginPath(); for (const s of [-1, 1]) { x.moveTo(50 + s * 10, 64); x.lineTo(50 + s * 32, 60); x.moveTo(50 + s * 10, 67); x.lineTo(50 + s * 32, 70); } x.stroke(); } }
+  if (ghost) { x.globalAlpha = 1; x.fillStyle = '#ffd27a'; x.strokeStyle = '#1a1410'; x.lineWidth = 6; x.font = '900 46px Manrope, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText('?', 80, 22); x.fillText('?', 80, 22); }
+  spriteCache.set(key, c);
+  return c;
+}
+
+/* ---------- состояние партии ---------- */
+let G = null;
+/* G = {opt, S, moves[], seats[{kind:'human'|'bot', nick, uid}], online, code, mySeat, rot, log[], clocks[], seenAt, timer} */
+const isBotSeat = p => G && G.seats[p] && G.seats[p].kind === 'bot';
+function canAct(p) {
+  if (!G || G.S.over || G.S.turn !== p) return false;
+  if (!G.online) return !isBotSeat(p);
+  return p === G.mySeat && !isBotSeat(p);
+}
+function pName(p) { const s = G && G.seats[p]; const base = pside(G.S.cfg, p); if (!s) return base; if (s.kind === 'bot') return base + ' (бот)'; return s.nick ? s.nick : base; }
+function rotFor(cfg, seat) { if (seat < 0) return 0; if (cfg.layout === 'duel') return seat === 1 ? 2 : 0; return [0, 1, 2, 3][seat]; }
+function newG(opt, seats, online) {
+  const S = E.newGame(opt);
+  G = { opt: clone(opt), S, moves: [], seats, online, code: null, mySeat: -1, rot: 0, log: [], clocks: [], seenAt: now(), timer: opt.timer || 0,
+    sel: null, targets: new Map(), split: null, checks: [], gen: 0 };
+  if (G.timer) G.clocks = [0, 0, 0, 0].map((_, i) => S.cfg.players.includes(i) ? G.timer * 60000 : 0);
+  recomputeChecks();
+  return G;
+}
+function recomputeChecks() {
+  G.checks = [];
+  for (const p of G.S.cfg.players) if (G.S.alive[p]) for (const k of E.checkList(G.S, p)) G.checks.push({ p, k });
+}
+
+/* ---------- отрисовка мультивселенной ---------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const CELL = 40;
+const R = { cw: 0, ch: 0, dpr: 1, cam: { x: 0, y: 0, z: 0.5 }, camAnim: null, dirty: true, anim: null, appear: new Map(), parts: [], hover: null, stars: [] };
+for (let i = 0; i < 140; i++) R.stars.push([Math.random(), Math.random(), Math.random() * 1.4 + 0.3, Math.random()]);
+const BS = () => G.S.cfg.W * CELL;
+const STEPX = () => BS() + CELL * 1.6;
+const STEPY = () => BS() + CELL * 2.0;
+const bOrigin = (l, t) => ({ x: t * STEPX(), y: l * STEPY() });
+function toView(x, y) { const W = G.S.cfg.W - 1; switch (G.rot) { case 1: return [y, W - x]; case 2: return [W - x, W - y]; case 3: return [W - y, x]; default: return [x, y]; } }
+function fromView(vx, vy) { const W = G.S.cfg.W - 1; switch (G.rot) { case 1: return [W - vy, vx]; case 2: return [W - vx, W - vy]; case 3: return [vy, W - vx]; default: return [vx, vy]; } }
+function sqW(l, t, x, y) { const o = bOrigin(l, t), v = toView(x, y); return [o.x + (v[0] + 0.5) * CELL, o.y + (v[1] + 0.5) * CELL]; }
+const w2s = (wx, wy) => [(wx - R.cam.x) * R.cam.z + R.cw / 2, (wy - R.cam.y) * R.cam.z + R.ch / 2];
+const s2w = (sx, sy) => [(sx - R.cw / 2) / R.cam.z + R.cam.x, (sy - R.ch / 2) / R.cam.z + R.cam.y];
+function resize() {
+  const r = $('#stage').getBoundingClientRect();
+  R.dpr = Math.min(2, window.devicePixelRatio || 1); R.cw = Math.max(1, r.width); R.ch = Math.max(1, r.height);
+  cv.width = Math.round(R.cw * R.dpr); cv.height = Math.round(R.ch * R.dpr); R.dirty = true;
+}
+new ResizeObserver(() => { if (!$('#game').hidden) resize(); }).observe($('#stage'));
+
+function boundsOf(list) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [l, t] of list) { const o = bOrigin(l, t); x0 = Math.min(x0, o.x); y0 = Math.min(y0, o.y - CELL); x1 = Math.max(x1, o.x + BS()); y1 = Math.max(y1, o.y + BS()); }
+  return [x0, y0, x1, y1];
+}
+function camTo(b, instant, maxZ) {
+  const pad = 40, w = b[2] - b[0], h = b[3] - b[1];
+  const z = Math.max(0.04, Math.min(maxZ || 1.4, (R.cw - pad * 2) / w, (R.ch - pad * 2) / h));
+  const target = { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, z };
+  if (instant || !PREF.anim) { R.cam = target; R.camAnim = null; } else R.camAnim = { from: Object.assign({}, R.cam), to: target, t0: performance.now(), d: 450 };
+  R.dirty = true;
+}
+function heads() { const r = []; for (let l = 0; l < G.S.tls.length; l++) r.push([l, E.headT(G.S, l)]); return r; }
+function fitPresent(instant) {
+  const H = heads();
+  const lst = [];
+  for (const [l, t] of H) { lst.push([l, t]); if (t > 0 && H.length === 1) lst.push([l, Math.max(G.S.tls[l].start, t - 1)]); }
+  const bb = boundsOf(lst), zf = Math.min((R.cw - 80) / (bb[2] - bb[0]), (R.ch - 80) / (bb[3] - bb[1]));
+  if (zf < 0.2) {
+    const ev = G.S.last && G.S.last.mv ? G.S.last : null;
+    let l = 0, t = E.headT(G.S, 0);
+    if (ev) { l = ev.branch >= 0 ? ev.branch : ev.mv.to[0]; t = E.headT(G.S, l); }
+    camTo(boundsOf([[l, Math.max(G.S.tls[l].start, t - 1)], [l, t]]), instant, 1.3);
+    return;
+  }
+  camTo(bb, instant, 1.3);
+}
+function focusTL(l) { const t = E.headT(G.S, l); camTo(boundsOf([[l, Math.max(G.S.tls[l].start, t - 1)], [l, t]]), false, 1.3); }
+function fitAll(instant) { const lst = []; G.S.tls.forEach((tl, l) => { lst.push([l, tl.start]); lst.push([l, tl.start + tl.b.length - 1]); }); camTo(boundsOf(lst), instant, 1.3); }
+function ensureVisible(l, t) {
+  const o = bOrigin(l, t); const a = w2s(o.x, o.y), b = w2s(o.x + BS(), o.y + BS());
+  if (a[0] >= 0 && a[1] >= 0 && b[0] <= R.cw && b[1] <= R.ch) return;
+  const z = R.cam.z < 0.12 ? 0.35 : R.cam.z;
+  const target = { x: o.x + BS() / 2, y: o.y + BS() / 2, z: Math.min(z, (R.ch - 60) / BS(), (R.cw - 60) / BS()) };
+  if (!PREF.anim) { R.cam = target; R.dirty = true; return; }
+  R.camAnim = { from: Object.assign({}, R.cam), to: target, t0: performance.now(), d: 500 };
+}
+
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+function draw(ts) {
+  const S = G.S, cfg = S.cfg, W = cfg.W, z = R.cam.z, cs = CELL * z, bsz = BS() * z;
+  ctx.setTransform(R.dpr, 0, 0, R.dpr, 0, 0);
+  const bg = ctx.createRadialGradient(R.cw * 0.7, R.ch * 0.2, 0, R.cw * 0.5, R.ch * 0.5, Math.max(R.cw, R.ch));
+  bg.addColorStop(0, '#123a33'); bg.addColorStop(1, '#071512');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, R.cw, R.ch);
+  ctx.fillStyle = '#d8f0e4';
+  for (const s of R.stars) { ctx.globalAlpha = 0.12 + s[3] * 0.3; ctx.fillRect(s[0] * R.cw, s[1] * R.ch, s[2], s[2]); }
+  ctx.globalAlpha = 1;
+  const [wx0, wy0] = s2w(0, 0), [wx1, wy1] = s2w(R.cw, R.ch);
+  const tMin = Math.floor(wx0 / STEPX()) - 1, tMax = Math.ceil(wx1 / STEPX()) + 1;
+  const lMin = Math.max(0, Math.floor(wy0 / STEPY()) - 1), lMax = Math.min(S.tls.length - 1, Math.ceil(wy1 / STEPY()) + 1);
+  const curCol = pcol(cfg, S.turn);
+  const tnow = performance.now();
+  const pulse = 0.5 + 0.5 * Math.sin(tnow / 220);
+  const inChk = !!S.check && !S.over;
+
+  /* рельсы веток и связи-развилки */
+  ctx.lineCap = 'round';
+  for (let l = 0; l < S.tls.length; l++) {
+    const tl = S.tls[l], h = tl.start + tl.b.length - 1;
+    if (l > lMax + 1 && !tl.parent) continue;
+    const ry = bOrigin(l, 0).y + BS() / 2;
+    const a = w2s(bOrigin(l, tl.start).x + BS() / 2, ry), b = w2s(bOrigin(l, h).x + BS() / 2, ry);
+    ctx.strokeStyle = '#2b6a5c'; ctx.lineWidth = Math.max(2, 6 * z); ctx.beginPath(); ctx.moveTo(a[0], (a[1])); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    if (tl.parent) {
+      const [pl, pt] = tl.parent;
+      const po = bOrigin(pl, pt), co = bOrigin(l, tl.start);
+      const p0 = w2s(po.x + BS() / 2, po.y + BS() / 2), p1 = w2s(co.x + BS() / 2, co.y + BS() / 2);
+      ctx.strokeStyle = tl.by >= 0 ? pcol(cfg, tl.by) : '#ffd27a'; ctx.globalAlpha = 0.8; ctx.lineWidth = Math.max(2, 7 * z);
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); const mx = (p0[0] + p1[0]) / 2; ctx.bezierCurveTo(mx, p0[1], mx, p1[1], p1[0], p1[1]); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+  }
+  /* доски */
+  const lastEv = S.last && S.last.mv ? S.last : null;
+  const hiKeys = new Map();
+  if (lastEv) {
+    const mv = lastEv.mv;
+    hiKeys.set(mv.f.join(','), 1);
+    const dl = lastEv.branch >= 0 ? lastEv.branch : mv.to[0];
+    const dt = lastEv.branch >= 0 ? S.tls[dl].start : E.headT(S, dl);
+    hiKeys.set([dl, dt, mv.to[2], mv.to[3]].join(','), 1);
+    if (mv.s2) hiKeys.set([dl, dt, mv.s2[0], mv.s2[1]].join(','), 1);
+    const sl = mv.f[0], st = E.headT(S, sl);
+    hiKeys.set([sl, st, mv.f[2], mv.f[3]].join(','), 1);
+  }
+  const checkKeys = new Set(G.checks.map(c => c.k.join(',')));
+  const canBr = S.tls.length < cfg.maxTL;
+  const iCan = canAct(S.turn);
+  for (let l = lMin; l <= lMax; l++) {
+    const tl = S.tls[l], h = tl.start + tl.b.length - 1;
+    for (let t = Math.max(tMin, tl.start); t <= Math.min(tMax, h); t++) {
+      const b = tl.b[t - tl.start];
+      const o = bOrigin(l, t), [sx, sy] = w2s(o.x, o.y);
+      const head = t === h;
+      const ap = R.appear.get(l + ',' + t);
+      let alpha = 1;
+      if (ap) { const k = (tnow - ap) / 500; if (k >= 1) R.appear.delete(l + ',' + t); else alpha = Math.max(0, k); }
+      ctx.globalAlpha = alpha;
+      const fr = Math.max(2, 8 * z);
+      /* рамка */
+      ctx.fillStyle = head ? (inChk ? `rgba(255,90,82,${0.55 + 0.45 * pulse})` : (iCan ? curCol : '#3d7a6b')) : '#1d4a41';
+      rr(sx - fr, sy - fr, bsz + fr * 2, bsz + fr * 2, fr * 1.4); ctx.fill();
+      if (bsz < 26) {
+        ctx.fillStyle = head ? '#cfe2d4' : '#6f8f84'; ctx.fillRect(sx, sy, bsz, bsz);
+        ctx.globalAlpha = 1; continue;
+      }
+      const hideKey = R.anim ? R.anim.hide : null;
+      const cached = bsz <= 260 && !(hideKey && hideKey.startsWith(l + ',' + t + ','));
+      const mark = (x, y, col) => { const [vx, vy] = toView(x, y); ctx.fillStyle = col; ctx.fillRect(sx + vx * cs, sy + vy * cs, Math.ceil(cs), Math.ceil(cs)); };
+      const marks = a => {
+        if (hiKeys.size) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (hiKeys.has(l + ',' + t + ',' + x + ',' + y)) mark(x, y, `rgba(255,210,122,${a})`);
+        if (G.sel && G.sel[0] === l && G.sel[1] === t) mark(G.sel[2], G.sel[3], `rgba(37,208,238,${a})`);
+        if (G.split && G.split.first && G.sel && G.sel[0] === l && G.sel[1] === t) mark(G.split.first[0], G.split.first[1], `rgba(255,106,74,${a})`);
+      };
+      if (cached) {
+        ctx.drawImage(boardBitmap(b, head, cs), sx, sy, bsz, bsz);
+        marks(0.4);
+        for (let i = 0; i < b.length; i++) {
+          if (!checkKeys.has(l + ',' + t + ',' + (i % W) + ',' + ((i / W) | 0))) continue;
+          const [vx, vy] = toView(i % W, (i / W) | 0);
+          ctx.strokeStyle = `rgba(255,50,50,${0.7 + 0.3 * pulse})`; ctx.lineWidth = Math.max(2, cs * 0.18); ctx.strokeRect(sx + vx * cs, sy + vy * cs, cs, cs);
+        }
+      } else {
+      /* клетки */
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+        if (!S.valid[y * W + x]) continue;
+        const [vx, vy] = toView(x, y);
+        ctx.fillStyle = ((x + y) & 1) ? (head ? '#7d9f8c' : '#62786d') : (head ? '#ece6d3' : '#b9b6a8');
+        ctx.fillRect(sx + vx * cs, sy + vy * cs, Math.ceil(cs), Math.ceil(cs));
+      }
+      marks(0.55);
+      /* фигуры */
+      const pxs = Math.round(cs * R.dpr);
+      for (let i = 0; i < b.length; i++) {
+        const c = b[i]; if (!c) continue;
+        const x = i % W, y = (i / W) | 0;
+        if (hideKey && hideKey === l + ',' + t + ',' + x + ',' + y) continue;
+        const [vx, vy] = toView(x, y);
+        const px = sx + vx * cs, py = sy + vy * cs;
+        if (checkKeys.has(l + ',' + t + ',' + x + ',' + y)) {
+          const g = ctx.createRadialGradient(px + cs / 2, py + cs / 2, 0, px + cs / 2, py + cs / 2, cs * 0.75);
+          g.addColorStop(0, `rgba(255,40,40,${0.75 + 0.25 * pulse})`); g.addColorStop(1, 'rgba(255,40,40,0)');
+          ctx.fillStyle = g; ctx.fillRect(px - cs * 0.2, py - cs * 0.2, cs * 1.4, cs * 1.4);
+        }
+        const o2 = E.ow(c), T = E.ty(c);
+        if (cs < 9) { ctx.fillStyle = pieceColors(cfg, o2, S.alive[o2])[0]; ctx.fillRect(px + cs * 0.2, py + cs * 0.2, cs * 0.6, cs * 0.6); continue; }
+        const [fill, line] = pieceColors(cfg, o2, S.alive[o2]);
+        ctx.drawImage(sprite(T, fill, line, pxs, T === 7 && E.qd(c) > 0), px, py, cs, cs);
+      }
+      if (!head) { ctx.fillStyle = 'rgba(7,21,18,.22)'; ctx.fillRect(sx, sy, bsz, bsz); }
+      }
+      /* цели хода */
+      if (G.targets.size) {
+        for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+          if (!G.targets.has(l + ',' + t + ',' + x + ',' + y)) continue;
+          const [vx, vy] = toView(x, y); const cx = sx + (vx + 0.5) * cs, cy = sy + (vy + 0.5) * cs;
+          const occ = b[y * W + x];
+          ctx.beginPath();
+          if (occ) { ctx.lineWidth = Math.max(2, cs * 0.09); ctx.strokeStyle = 'rgba(255,106,74,.95)'; ctx.arc(cx, cy, cs * 0.44, 0, 7); ctx.stroke(); }
+          else { ctx.fillStyle = (l === G.sel[0] && t === G.sel[1]) ? 'rgba(20,60,50,.5)' : 'rgba(255,106,74,.85)'; ctx.arc(cx, cy, cs * 0.16, 0, 7); ctx.fill(); }
+        }
+      }
+      if (R.hover && R.hover[0] === l && R.hover[1] === t) {
+        const [vx, vy] = toView(R.hover[2], R.hover[3]);
+        ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = Math.max(1, cs * 0.06); ctx.strokeRect(sx + vx * cs + 1, sy + vy * cs + 1, cs - 2, cs - 2);
+      }
+      /* подпись */
+      if (bsz > 110) {
+        ctx.font = `800 ${Math.max(11, Math.min(18, 15 * z * 2))}px Manrope, sans-serif`; ctx.textBaseline = 'bottom';
+        ctx.fillStyle = head ? '#ffd27a' : '#8fb3a7';
+        ctx.fillText(`Ветка ${l + 1} · кадр ${t}` + (head ? ' · сейчас' : ''), sx, sy - fr - 3);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  /* летящая фигура */
+  if (R.anim) {
+    const a = R.anim, k = Math.min(1, (tnow - a.t0) / a.d), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const wx = a.from[0] + (a.to[0] - a.from[0]) * e, wy = a.from[1] + (a.to[1] - a.from[1]) * e - Math.sin(k * Math.PI) * a.arc;
+    const [px, py] = w2s(wx, wy); const s = cs * (1 + Math.sin(k * Math.PI) * 0.25);
+    const [fill, line] = pieceColors(cfg, E.ow(a.code), true);
+    ctx.drawImage(sprite(E.ty(a.code), fill, line, Math.round(s * R.dpr), E.ty(a.code) === 7 && E.qd(a.code) > 0), px - s / 2, py - s / 2, s, s);
+    if (k >= 1) R.anim = null;
+  }
+  /* частицы */
+  if (R.parts.length) {
+    for (const p of R.parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life -= 1; const [px, py] = w2s(p.x, p.y); ctx.globalAlpha = Math.max(0, p.life / 50); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(px, py, Math.max(1.5, p.r * z), 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1; R.parts = R.parts.filter(p => p.life > 0);
+  }
+}
+/* готовые картинки досок для отдалённого вида: доски неизменяемы, поэтому их можно кэшировать */
+const bcache = new WeakMap(), bcList = [];
+function boardBitmap(b, head, cs) {
+  const S = G.S, cfg = S.cfg, W = cfg.W;
+  const px = Math.max(2, Math.round(cs * R.dpr));
+  let m = bcache.get(b); if (!m) { m = new Map(); bcache.set(b, m); }
+  const key = px + '|' + (head ? 1 : 0) + '|' + G.rot + '|' + S.alive.join('');
+  let c = m.get(key); if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = W * px;
+  const x2 = c.getContext('2d');
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    if (!S.valid[y * W + x]) continue;
+    const [vx, vy] = toView(x, y);
+    x2.fillStyle = ((x + y) & 1) ? (head ? '#7d9f8c' : '#62786d') : (head ? '#ece6d3' : '#b9b6a8');
+    x2.fillRect(vx * px, vy * px, px, px);
+  }
+  for (let i = 0; i < b.length; i++) {
+    const cc = b[i]; if (!cc) continue;
+    const [vx, vy] = toView(i % W, (i / W) | 0), o = E.ow(cc), T = E.ty(cc);
+    const [fill, line] = pieceColors(cfg, o, S.alive[o]);
+    if (px < 14) { x2.fillStyle = line; x2.fillRect(vx * px + px * 0.15, vy * px + px * 0.15, px * 0.7, px * 0.7); x2.fillStyle = fill; x2.fillRect(vx * px + px * 0.25, vy * px + px * 0.25, px * 0.5, px * 0.5); }
+    else x2.drawImage(sprite(T, fill, line, px, T === 7 && E.qd(cc) > 0), vx * px, vy * px, px, px);
+  }
+  if (!head) { x2.fillStyle = 'rgba(7,21,18,.22)'; x2.fillRect(0, 0, c.width, c.height); }
+  m.set(key, c); bcList.push([m, key]);
+  if (bcList.length > 450) { const [mm, kk] = bcList.shift(); mm.delete(kk); }
+  return c;
+}
+function burst(wx, wy, colors, n) { if (!PREF.anim) return; for (let i = 0; i < (n || 26); i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 5; R.parts.push({ x: wx, y: wy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 35 + Math.random() * 25, r: 3 + Math.random() * 4, c: colors[i % colors.length] }); } }
+function loop(ts) {
+  if (G && !$('#game').hidden) {
+    if (R.camAnim) { const a = R.camAnim, k = Math.min(1, (performance.now() - a.t0) / a.d), e = 1 - Math.pow(1 - k, 3); R.cam = { x: a.from.x + (a.to.x - a.from.x) * e, y: a.from.y + (a.to.y - a.from.y) * e, z: a.from.z + (a.to.z - a.from.z) * e }; if (k >= 1) R.camAnim = null; R.dirty = true; }
+    const busy = R.anim || R.parts.length || R.appear.size || (G.S.check && !G.S.over);
+    if (R.dirty || busy) { R.dirty = false; const d0 = performance.now(); try { draw(ts); } catch (e) { console.error(e); } R.drawMs = performance.now() - d0; R.maxDraw = Math.max(R.maxDraw || 0, R.drawMs); R.frames = (R.frames || 0) + 1; }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- ввод на поле ---------- */
+function hit(sx, sy) {
+  const [wx, wy] = s2w(sx, sy);
+  const t = Math.floor(wx / STEPX()), l = Math.floor(wy / STEPY());
+  if (l < 0 || l >= G.S.tls.length || t < 0) return null;
+  const o = bOrigin(l, t), lx = wx - o.x, ly = wy - o.y;
+  if (lx < 0 || ly < 0 || lx >= BS() || ly >= BS()) return null;
+  if (!E.bAt(G.S, l, t)) return null;
+  const [x, y] = fromView(Math.floor(lx / CELL), Math.floor(ly / CELL));
+  if (!E.inb(G.S, x, y)) return null;
+  return [l, t, x, y];
+}
+const ptrs = new Map(); let panStart = null, pinch = null, moved = false;
+cv.addEventListener('pointerdown', e => {
+  if (!G) return; cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { panStart = { x: e.clientX, y: e.clientY, cx: R.cam.x, cy: R.cam.y }; moved = false; }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: R.cam.z }; moved = true; }
+});
+cv.addEventListener('pointermove', e => {
+  if (!G) return;
+  const r = cv.getBoundingClientRect();
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); R.cam.z = Math.max(0.04, Math.min(3, pinch.z * d / pinch.d)); R.dirty = true; return; }
+  if (panStart && ptrs.size === 1) {
+    const dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+    if (!moved && Math.hypot(dx, dy) > 6) { moved = true; cv.classList.add('panning'); }
+    if (moved) { R.cam.x = panStart.cx - dx / R.cam.z; R.cam.y = panStart.cy - dy / R.cam.z; R.camAnim = null; R.dirty = true; }
+    return;
+  }
+  const h = hit(e.clientX - r.left, e.clientY - r.top);
+  const k = h ? h.join(',') : null, old = R.hover ? R.hover.join(',') : null;
+  if (k !== old) { R.hover = h; R.dirty = true; }
+});
+const endPtr = e => {
+  if (!G) return;
+  const wasSingle = ptrs.size === 1 && panStart;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (wasSingle && !moved && e.type === 'pointerup') { const r = cv.getBoundingClientRect(); const h = hit(e.clientX - r.left, e.clientY - r.top); onSquare(h); }
+  if (ptrs.size === 0) { panStart = null; cv.classList.remove('panning'); }
+};
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('pointerleave', () => { if (R.hover) { R.hover = null; R.dirty = true; } });
+cv.addEventListener('wheel', e => {
+  if (!G) return; e.preventDefault();
+  const r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const [wx, wy] = s2w(sx, sy);
+  const z = Math.max(0.04, Math.min(3, R.cam.z * Math.pow(1.0015, -e.deltaY)));
+  R.cam.z = z; R.cam.x = wx - (sx - R.cw / 2) / z; R.cam.y = wy - (sy - R.ch / 2) / z; R.camAnim = null; R.dirty = true;
+}, { passive: false });
+function zoomBy(f) { R.cam.z = Math.max(0.04, Math.min(3, R.cam.z * f)); R.camAnim = null; R.dirty = true; }
+$('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1 / 1.3);
+$('#zPresent').onclick = () => fitPresent(); $('#zFit').onclick = () => fitAll();
+document.addEventListener('keydown', e => {
+  if (!G || $('#game').hidden || document.querySelector('.modal.show')) return;
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape') deselect();
+  else if (e.key === 'Home') fitPresent();
+  else if (e.key === '+' || e.key === '=') zoomBy(1.25);
+  else if (e.key === '-') zoomBy(0.8);
+  else if (e.key.startsWith('Arrow')) { const d = 80 / R.cam.z; if (e.key === 'ArrowLeft') R.cam.x -= d; if (e.key === 'ArrowRight') R.cam.x += d; if (e.key === 'ArrowUp') R.cam.y -= d; if (e.key === 'ArrowDown') R.cam.y += d; R.dirty = true; e.preventDefault(); }
+});
+
+/* ---------- выбор и ходы ---------- */
+function deselect() { G.sel = null; G.targets = new Map(); G.split = null; $('#selBox').hidden = true; R.dirty = true; }
+function setTargets(moves) {
+  G.targets = new Map();
+  for (const m of moves) { const k = m.to.join(','); if (!G.targets.has(k)) G.targets.set(k, []); G.targets.get(k).push(m); }
+}
+function onSquare(h) {
+  if (!G || !h) { if (G) deselect(); return; }
+  SND.get();
+  const S = G.S, k = h.join(','), W = S.cfg.W;
+  if (G.split && G.sel) {
+    const [l, t, x, y] = G.sel;
+    if (h[0] !== l || h[1] !== t) { deselect(); return; }
+    if (!G.split.first) {
+      if (!G.targets.has(k)) { toast('Выбери пустую соседнюю клетку'); return; }
+      G.split.first = [h[2], h[3]];
+      const pairs = G.split.all.filter(m => (m.to[2] === h[2] && m.to[3] === h[3]) || (m.s2[0] === h[2] && m.s2[1] === h[3]));
+      G.targets = new Map();
+      for (const m of pairs) { const other = (m.to[2] === h[2] && m.to[3] === h[3]) ? m.s2 : [m.to[2], m.to[3]]; G.targets.set([l, t, other[0], other[1]].join(','), [m]); }
+      R.dirty = true; updateSel(); return;
+    }
+    if (G.targets.has(k)) { commit(G.targets.get(k)[0]); return; }
+    toast('Выбери вторую клетку для кота'); return;
+  }
+  if (G.sel && G.targets.has(k)) {
+    const ms = G.targets.get(k);
+    if (ms.length > 1 && ms[0].pr) openPromo(ms); else commit(ms[0]);
+    return;
+  }
+  const b = E.bAt(S, h[0], h[1]), c = b[h[3] * W + h[2]];
+  if (c && E.ow(c) === S.turn && canAct(S.turn)) {
+    if (G.sel && G.sel.join(',') === k) { deselect(); return; }
+    G.sel = h; G.split = null;
+    const ms = E.legalFrom(S, h[0], h[1], h[2], h[3], false);
+    setTargets(ms);
+    if (!ms.length) {
+      const head = h[1] === E.headT(S, h[0]);
+      toast(!head && S.tls.length >= S.cfg.maxTL ? 'Лимит веток исчерпан: в прошлом ходить уже нельзя' : (S.check ? 'Эта фигура не может убрать шах' : 'У этой фигуры нет ходов'));
+    }
+    updateSel(); R.dirty = true; return;
+  }
+  if (c && !canAct(S.turn) && !S.over) {
+    if (G.online && G.mySeat < 0) toast('Ты зритель: займи место в комнате, чтобы играть');
+    else if (isBotSeat(S.turn)) toast('Сейчас думает бот');
+    else toast('Сейчас ходят ' + pName(S.turn));
+  }
+  deselect();
+}
+function updateSel() {
+  const box = $('#selBox');
+  if (!G.sel) { box.hidden = true; return; }
+  const S = G.S, [l, t, x, y] = G.sel, c = E.bAt(S, l, t)[y * S.cfg.W + x];
+  if (!c) { box.hidden = true; return; }
+  box.hidden = false;
+  const T = E.ty(c), ghost = T === 7 && E.qd(c) > 0, head = t === E.headT(S, l);
+  let txt = `${PNAMES[T]}${ghost ? ' (в двух клетках)' : ''} · ветка ${l + 1}, кадр ${t} · ${sq(S, x, y)}. `;
+  if (G.split) txt += G.split.first ? 'Теперь вторая клетка.' : 'Выбери первую пустую соседнюю клетку.';
+  else if (!head) txt += 'Это прошлое: ход здесь создаст новую ветку.';
+  else txt += G.targets.size ? 'Отмеченные клетки — куда можно, в том числе на других кадрах.' : 'Ходов нет.';
+  $('#selText').textContent = txt;
+  const canSplit = T === 7 && !ghost && canAct(S.turn);
+  const bs = $('#bSplit'); bs.hidden = !canSplit; bs.textContent = G.split ? 'Отменить раздвоение' : 'Раздвоить кота';
+}
+$('#bSplit').onclick = () => {
+  if (!G.sel) return;
+  if (G.split) { const h = G.sel; G.split = null; setTargets(E.legalFrom(G.S, h[0], h[1], h[2], h[3], false)); updateSel(); R.dirty = true; return; }
+  const [l, t, x, y] = G.sel;
+  const all = E.legalFrom(G.S, l, t, x, y, true).filter(m => m.s2);
+  if (!all.length) { toast(G.S.tls.length >= G.S.cfg.maxTL && t !== E.headT(G.S, l) ? 'Лимит веток исчерпан' : 'Рядом нет двух свободных клеток'); return; }
+  G.split = { first: null, all };
+  G.targets = new Map();
+  for (const m of all) { G.targets.set([l, t, m.to[2], m.to[3]].join(','), [m]); G.targets.set([l, t, m.s2[0], m.s2[1]].join(','), [m]); }
+  updateSel(); R.dirty = true;
+};
+$('#bDesel').onclick = () => deselect();
+function openPromo(ms) {
+  const box = $('#promoBtns'); box.innerHTML = '';
+  const cfg = G.S.cfg, [fill, line] = pieceColors(cfg, ms[0].p, true);
+  for (const T of [5, 4, 3, 2]) {
+    const m = ms.find(x => x.pr === T); if (!m) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.title = PNAMES[T];
+    const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(sprite(T, fill, line, 128, false), 0, 0);
+    b.appendChild(c); b.onclick = () => { closeM('#mPromo'); commit(m); };
+    box.appendChild(b);
+  }
+  openM('#mPromo');
+}
+const sq = (S, x, y) => 'abcdefghijklmn'[x] + (S.cfg.H - y);
+function moveText(prev, ns, mv) {
+  if (mv.x) return mv.x === 'resign' ? 'сдаётся' : 'время вышло';
+  const ev = ns.last, T = E.ty(ev.piece), same = mv.f[0] === mv.to[0] && mv.f[1] === mv.to[1];
+  const head = mv.f[1] === E.headT(prev, mv.f[0]);
+  let s = '';
+  if (!head) s += `[в прошлом: в${mv.f[0] + 1}·к${mv.f[1]}] `;
+  if (ev.cs) s += 'рокировка ';
+  s += (PLET[T] ? PLET[T] + ' ' : '') + sq(prev, mv.f[2], mv.f[3]);
+  if (mv.s2) s += ' ⇉ ' + sq(prev, mv.to[2], mv.to[3]) + ' и ' + sq(prev, mv.s2[0], mv.s2[1]) + ' (раздвоился)';
+  else {
+    s += (ev.cap ? ' × ' : ' → ') + (same ? '' : `в${mv.to[0] + 1}·к${mv.to[1]} `) + sq(prev, mv.to[2], mv.to[3]);
+    if (ev.promo) s += ' = ' + PNAMES[ev.promo];
+  }
+  if (ev.q === 'real') s += ' · кот оказался здесь!';
+  if (ev.q === 'fake') s += ' · кот был в другой клетке';
+  if (ev.tq === 'real') s += ' · поймал кота!';
+  if (ev.tq === 'fake') s += ' · кота там не было';
+  if (ev.branch >= 0) s += ` ⑂ новая ветка ${ev.branch + 1}`;
+  return s;
+}
+/* применить ход к G (общая часть для всех режимов) */
+function applyLocal(m, animate) {
+  const prev = G.S;
+  const ns = E.play(prev, m);
+  G.S = ns; G.moves.push(E.slim(m));
+  G.log.push({ p: m.p, text: moveText(prev, ns, m), n: G.moves.length });
+  for (const ev of (ns.events || [])) {
+    if (ev.type === 'out') G.log.push({ p: ev.p, sys: true, text: `${pName(ev.p)}: ${ev.why === 'mate' ? 'мат во всех временах, выбывают' : ev.why === 'resign' ? 'сдались' : ev.why === 'timeout' ? 'время вышло, выбывают' : 'выбывают'}` });
+    if (ev.type === 'skip') G.log.push({ p: ev.p, sys: true, text: `${pName(ev.p)}: пат, ход пропущен` });
+  }
+  G.seenAt = now();
+  recomputeChecks();
+  deselect();
+  if (animate) effects(prev, ns, m);
+  R.dirty = true;
+  renderSide();
+  saveLocal();
+  if (ns.over) onOver();
+  else { if (canAct(ns.turn) && (G.online || G.seats.filter(s => s.kind === 'human').length > 1)) SND.play('turn'); scheduleBot(); }
+}
+function effects(prev, ns, m) {
+  if (m.x) return;
+  const ev = ns.last, mv = ev.mv;
+  const dl = ev.branch >= 0 ? ev.branch : mv.to[0];
+  const dt = ev.branch >= 0 ? ns.tls[dl].start : E.headT(ns, dl);
+  const sl = mv.f[0], st = E.headT(ns, sl);
+  R.appear.set(dl + ',' + dt, performance.now());
+  if (sl !== dl || st !== dt) R.appear.set(sl + ',' + st, performance.now());
+  const from = sqW(mv.f[0], mv.f[1], mv.f[2], mv.f[3]), to = sqW(dl, dt, mv.to[2], mv.to[3]);
+  if (PREF.anim && !mv.s2) {
+    const landed = E.bAt(ns, dl, dt)[mv.to[3] * ns.cfg.W + mv.to[2]];
+    const jump = mv.f[0] !== mv.to[0] || mv.f[1] !== mv.to[1];
+    R.anim = { from, to, code: ev.piece, t0: performance.now(), d: jump ? 700 : 380, arc: jump ? CELL * 2.5 : CELL * 0.6, hide: landed ? [dl, dt, mv.to[2], mv.to[3]].join(',') : null };
+  }
+  if (ev.branch >= 0) { SND.play('branch'); burst(to[0], to[1], ['#ffd27a', '#ff6a4a', '#ffffff'], 40); }
+  if (ev.q || ev.tq) {
+    if (ev.q !== 'split') SND.play('quantum');
+    burst(to[0], to[1], ['#b6f0ff', '#ffffff', '#ffd27a'], 30);
+    if (ev.q === 'real' || ev.tq === 'real') toast('Кот схлопнулся: он был здесь!');
+    else if (ev.q === 'fake' || ev.tq === 'fake') toast('Кот схлопнулся: он был в другой клетке!');
+    else if (ev.q === 'split') SND.play('quantum');
+  } else if (ev.cap) { SND.play('capture'); burst(to[0], to[1], [pcol(ns.cfg, E.ow(ev.cap)), '#ffffff'], 18); }
+  else if (ev.branch < 0) SND.play('move');
+  if (ns.check && !ns.over) setTimeout(() => SND.play('check'), 220);
+  if (PREF.follow) ensureVisible(dl, dt);
+}
+
+/* ---------- боковая панель ---------- */
+function renderSide() {
+  if (!G) return;
+  const S = G.S, cfg = S.cfg;
+  $('#turnChip').style.background = S.over ? '#567' : pcol(cfg, S.turn);
+  let sub = `Веток: ${S.tls.length} из ${cfg.maxTL} · ход ${G.moves.length + 1}`;
+  if (S.over) { $('#turnText').textContent = overLine(); sub = 'Партия окончена'; }
+  else {
+    const me = canAct(S.turn);
+    $('#turnText').textContent = me ? (G.online || G.seats.filter(s => s.kind === 'human').length > 1 ? `Твой ход — ${pName(S.turn)}` : 'Твой ход') : `Ходят: ${pName(S.turn)}`;
+  }
+  $('#turnSub').textContent = sub;
+  /* баннер */
+  const bn = $('#banner');
+  if (!S.over && S.check) { bn.hidden = false; bn.className = 'check'; bn.textContent = `ШАХ во всех временах! ${canAct(S.turn) ? 'Убери его' : pName(S.turn) + ' под шахом'}`; }
+  else if (S.over) { bn.hidden = false; bn.className = 'info'; bn.textContent = overLine(); }
+  else bn.hidden = true;
+  /* игроки */
+  const box = $('#players'); box.innerHTML = '';
+  for (const p of cfg.players) {
+    const row = document.createElement('div'); row.className = 'pl' + (p === S.turn && !S.over ? ' cur' : '') + (S.alive[p] ? '' : ' out');
+    const chip = document.createElement('span'); chip.className = 'chip'; chip.style.background = pcol(cfg, p);
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = pName(p);
+    const small = document.createElement('small');
+    const parts = [pside(cfg, p)];
+    if (cfg.teams) parts.push('команда ' + (cfg.teams[p] + 1));
+    if (G.online && p === G.mySeat) parts.push('это ты');
+    if (!S.alive[p]) parts.push('выбыл: ' + (WHY[S.out[p]] || ''));
+    small.textContent = parts.join(' · '); nm.appendChild(small);
+    row.append(chip, nm);
+    if (G.online && G.seats[p] && G.seats[p].kind === 'human') {
+      const on = NET.isOnline(G.seats[p].uid);
+      if (on !== null) { const d = document.createElement('span'); d.className = 'dot' + (on ? ' on' : ''); d.title = on ? 'в сети' : 'не в сети'; row.appendChild(d); }
+      if (on === false && G.mySeat >= 0 && p !== G.mySeat && S.alive[p] && !S.over) {
+        const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = 'Бот вместо'; b.title = 'Игрок вышел — пусть за него ходит бот';
+        b.onclick = () => NET.setBot(p, true); row.appendChild(b);
+      }
+    }
+    if (G.timer) { const ck = document.createElement('span'); ck.className = 'clk'; ck.dataset.p = p; row.appendChild(ck); }
+    box.appendChild(row);
+  }
+  updateClocks();
+  /* ветки */
+  const tb = $('#tlList'); tb.innerHTML = '';
+  S.tls.forEach((tl, l) => {
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'tlr';
+    const ch = document.createElement('i'); ch.style.background = tl.by >= 0 ? pcol(cfg, tl.by) : '#ffd27a';
+    const tx = document.createElement('span'); tx.textContent = `Ветка ${l + 1}` + (tl.parent ? ` (от ветки ${tl.parent[0] + 1}, кадр ${tl.parent[1]})` : ' (главная)');
+    const hd = document.createElement('b'); hd.textContent = 'кадр ' + E.headT(S, l);
+    const inCk = G.checks.some(c => c.k[0] === l);
+    if (inCk) r.classList.add('ck');
+    r.append(ch, tx, hd); r.onclick = () => focusTL(l); tb.appendChild(r);
+  });
+  /* журнал */
+  const lg = $('#log'); lg.innerHTML = '';
+  const items = G.log.slice(-120);
+  for (const it of items) {
+    const d = document.createElement('div'); d.className = 'lg' + (it.sys ? ' sys' : '');
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = it.sys ? '•' : it.n + '.';
+    const i = document.createElement('i'); i.style.background = pcol(cfg, it.p);
+    const t = document.createElement('span'); t.textContent = it.text;
+    d.append(n, i, t); lg.appendChild(d);
+  }
+  lg.scrollTop = lg.scrollHeight;
+  $('#logTitle').textContent = `Ходы (${G.moves.length})`;
+  /* кнопки */
+  $('#bResign').hidden = S.over || (G.online ? G.mySeat < 0 || !S.alive[G.mySeat] : !G.seats.some((s, i) => s.kind === 'human' && S.alive[i]));
+  $('#bReclaim').hidden = !(G.online && G.myBotSeat >= 0 && !S.over);
+  $('#hdrInfo').textContent = `${modeName(G.opt.mode)} · ${G.online ? 'комната ' + G.code : 'за одним ПК'}`;
+}
+function overLine() {
+  const o = G.S.over; if (!o) return '';
+  if (o.draw) return 'Ничья' + (o.why === 'stalemate' ? ' (пат)' : o.why === 'limit' ? ' (лимит ходов)' : '');
+  const names = o.win.map(pName).join(' и ');
+  return `Победа: ${names}`;
+}
+function updateClocks() {
+  if (!G || !G.timer) return;
+  const S = G.S;
+  for (const el of document.querySelectorAll('.clk')) {
+    const p = +el.dataset.p;
+    let ms = G.clocks[p] || 0;
+    if (!S.over && p === S.turn && S.alive[p]) ms -= now() - G.seenAt;
+    el.textContent = mmss(ms); el.classList.toggle('low', ms < 30000);
+  }
+}
+setInterval(() => {
+  if (!G || G.S.over || !G.timer) return;
+  updateClocks();
+  const p = G.S.turn, rem = (G.clocks[p] || 0) - (now() - G.seenAt);
+  if (rem > 0) return;
+  if (!G.online) { if (!G.toPending) { G.toPending = true; const m = { p, x: 'timeout' }; G.clocks[p] = 0; setTimeout(() => { G.toPending = false; if (G.S.turn === p && !G.S.over) { applyLocal(m, false); toast(pName(p) + ': время вышло'); } }, 0); } }
+  else NET.maybeTimeout(p, rem);
+}, 250);
+
+/* ---------- ход (локально или в сеть) ---------- */
+function commit(m) {
+  if (!G || G.S.over) return;
+  const full = m.x ? m : E.match(G.S, m);
+  if (!full) { toast('Этот ход сейчас недопустим'); deselect(); return; }
+  if (G.timer && !full.x) { const p = full.p; G.clocks[p] = Math.max(0, (G.clocks[p] || 0) - (now() - G.seenAt)); }
+  if (G.online) NET.sendMove(full);
+  else applyLocal(full, true);
+}
+let botTimer = 0;
+function scheduleBot() {
+  clearTimeout(botTimer);
+  if (!G || G.S.over || !isBotSeat(G.S.turn)) return;
+  if (G.online) return;
+  const gen = G.gen;
+  botTimer = setTimeout(() => {
+    if (!G || G.gen !== gen || G.S.over || !isBotSeat(G.S.turn)) return;
+    const m = E.botMove(G.S);
+    if (m) commit(m);
+  }, G.online ? 700 : 520);
+}
+function onOver() {
+  SND.play('over');
+  clearTimeout(botTimer);
+  $('#overTitle').textContent = G.S.over.draw ? 'Ничья' : 'Партия окончена';
+  const o = G.S.over;
+  $('#overText').textContent = o.draw ? 'Никто не победил.' : `${o.win.map(pName).join(' и ')} — победа (${WHY[o.why] || o.why}).`;
+  setTimeout(() => openM('#mOver'), 600);
+  try { localStorage.removeItem('mvc_local'); } catch (e) { }
+}
+$('#bOverMenu').onclick = () => { closeM('#mOver'); goHome(); };
+$('#bResign').onclick = () => {
+  if (!G || G.S.over) return;
+  let p = G.online ? G.mySeat : (canAct(G.S.turn) ? G.S.turn : G.seats.findIndex((s, i) => s.kind === 'human' && G.S.alive[i]));
+  if (p < 0) return;
+  confirmBox('Сдаться?', `${pName(p)} выбывают из всех времён сразу.`, () => commit({ p, x: 'resign' }));
+};
+$('#bMenu').onclick = () => goHome();
+function goHome() {
+  clearTimeout(botTimer);
+  if (G && G.online) NET.leaveRoom();
+  if (G && !G.online && !G.S.over) saveLocal();
+  G = null; deselectSafe();
+  $('#hdrInfo').textContent = '';
+  show('#home'); refreshResume(); drawHero();
+}
+function deselectSafe() { $('#selBox').hidden = true; }
+function startGameView() {
+  G.rot = G.online ? rotFor(G.S.cfg, G.mySeat) : 0;
+  show('#game'); resize();
+  renderSide(); fitAll(true);
+  if (G.S.over) return;
+  scheduleBot();
+}
+
+/* ---------- локальная игра ---------- */
+let setup = { mode: 'duel', timer: 0, maxTL: 4, cats: true, chat: true, seats: ['human', 'bot', 'bot', 'bot'], online: false };
+function openSetup(online, quick) {
+  setup.online = online;
+  if (quick) { setup.seats = ['human', 'bot', 'bot', 'bot']; }
+  $('#setupTitle').textContent = online ? 'Новая онлайн-комната' : 'Игра за одним компьютером';
+  $('#bSetupGo').textContent = online ? 'Создать комнату' : 'Начать';
+  $('#sChatF').hidden = !online; $('#sSeatsF').hidden = online;
+  const rerender = () => {
+    seg($('#sMode'), MODES, () => setup.mode, v => { setup.mode = v; rerender(); });
+    seg($('#sTimer'), [[0, 'Без таймера'], [5, '5 мин'], [10, '10 мин'], [20, '20 мин']], () => setup.timer, v => setup.timer = v);
+    seg($('#sTL'), [[2, '2'], [4, '4'], [8, '8']], () => setup.maxTL, v => setup.maxTL = v);
+    seg($('#sCats'), [[true, 'Есть'], [false, 'Без кота']], () => setup.cats, v => setup.cats = v);
+    seg($('#sChat'), [[true, 'Включён'], [false, 'Выключен']], () => setup.chat, v => setup.chat = v);
+    const box = $('#sSeats'); box.innerHTML = '';
+    const n = MODE_N[setup.mode], cfg = { layout: setup.mode === 'duel' ? 'duel' : 'cross' };
+    for (let i = 0; i < n; i++) {
+      const r = document.createElement('div'); r.className = 'sr';
+      const ch = document.createElement('span'); ch.className = 'chip'; ch.style.background = pcol(cfg, i);
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = pside(cfg, i) + (setup.mode === 'team' ? ` · команда ${i % 2 + 1}` : '');
+      const sg = document.createElement('div'); sg.className = 'seg';
+      seg(sg, [['human', 'Человек'], ['bot', 'Бот']], () => setup.seats[i], v => { setup.seats[i] = v; });
+      r.append(ch, nm, sg); box.appendChild(r);
+    }
+  };
+  rerender();
+  openM('#mSetup');
+}
+$('#bSetupGo').onclick = () => {
+  closeM('#mSetup');
+  const opt = { mode: setup.mode, maxTL: setup.maxTL, cats: setup.cats, timer: setup.timer, chat: setup.chat, seed: (Math.random() * 4294967295) >>> 0 };
+  if (setup.online) { NET.createRoom(opt); return; }
+  const n = MODE_N[opt.mode];
+  const seats = []; for (let i = 0; i < n; i++) seats.push({ kind: setup.seats[i], nick: '' });
+  if (!seats.some(s => s.kind === 'human')) seats[0].kind = 'human';
+  newG(opt, seats, false);
+  startGameView();
+};
+$('#bQuick').onclick = () => { setup.mode = 'duel'; openSetup(false, true); };
+$('#bLocal').onclick = () => { setup.seats = ['human', 'human', 'human', 'human']; openSetup(false, false); };
+function saveLocal() { if (!G || G.online) return; lsSet('mvc_local', G.S.over ? null : { opt: G.opt, seats: G.seats, moves: G.moves, clocks: G.clocks }); }
+function restoreLocal(d) {
+  if (!d || !d.opt || !Array.isArray(d.moves)) return false;
+  newG(d.opt, d.seats, false);
+  for (const mv of d.moves) { const m = E.match(G.S, mv); if (!m) break; applyQuiet(m); }
+  if (Array.isArray(d.clocks) && d.clocks.length) G.clocks = d.clocks.slice();
+  startGameView();
+  return true;
+}
+function applyQuiet(m) {
+  const prev = G.S, ns = E.play(prev, m);
+  G.S = ns; G.moves.push(E.slim(m)); G.log.push({ p: m.p, text: moveText(prev, ns, m), n: G.moves.length });
+  for (const ev of (ns.events || [])) if (ev.type === 'out') G.log.push({ p: ev.p, sys: true, text: `${pName(ev.p)}: выбывают (${WHY[ev.why] || ev.why})` });
+}
+function refreshResume() { const d = lsGet('mvc_local', null); $('#bResume').hidden = !(d && d.moves && d.moves.length); }
+$('#bResume').onclick = () => { const d = lsGet('mvc_local', null); if (!restoreLocal(d)) toast('Не удалось восстановить партию'); };
+
+/* ---------- настройки и правила ---------- */
+const PREFS = [['sound', 'Звуки'], ['anim', 'Анимации'], ['follow', 'Камера следит за ходом'], ['chat', 'Чат в онлайн-комнатах']];
+function renderPrefs() {
+  const box = $('#prefList'); box.innerHTML = '';
+  for (const [k, l] of PREFS) {
+    const r = document.createElement('div'); r.className = 'tg';
+    const s = document.createElement('span'); s.textContent = l;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw' + (PREF[k] ? ' on' : ''); b.setAttribute('aria-pressed', PREF[k] ? 'true' : 'false'); b.setAttribute('aria-label', l);
+    b.onclick = () => { PREF[k] = !PREF[k]; savePref(); renderPrefs(); updateChatVis(); };
+    r.append(s, b); box.appendChild(r);
+  }
+}
+$('#bSettings').onclick = () => { renderPrefs(); openM('#mSettings'); };
+$('#bRules').onclick = () => openM('#mRules');
+
+/* ---------- картинка на главной ---------- */
+function drawHero() {
+  const c = $('#heroArt'); if (!c || $('#home').hidden) return;
+  const r = c.getBoundingClientRect(); if (!r.width) return;
+  const d = Math.min(2, window.devicePixelRatio || 1); c.width = r.width * d; c.height = r.height * d;
+  const x = c.getContext('2d'); x.scale(d, d);
+  const W = r.width, H = r.height, cs = Math.min(W / 30, H / 20);
+  const board = (bx, by, n, glow, pieces, dim) => {
+    x.fillStyle = glow; x.fillRect(bx - 5, by - 5, cs * n + 10, cs * n + 10);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) & 1 ? (dim ? '#62786d' : '#7d9f8c') : (dim ? '#b9b6a8' : '#ece6d3'); x.fillRect(bx + i * cs, by + j * cs, cs, cs); }
+    for (const [t, o, i, j, g] of pieces) { const col = o ? ['#2b2a33', '#ece3cf'] : ['#f6f1e4', '#2a241c']; x.drawImage(sprite(t, col[0], col[1], Math.round(cs * d), g), bx + i * cs, by + j * cs, cs, cs); }
+  };
+  const n = 5, bw = cs * n;
+  const y0 = H * 0.12, y1 = H * 0.58, xs = [W * 0.04, W * 0.04 + bw + cs * 1.2, W * 0.04 + (bw + cs * 1.2) * 2];
+  x.strokeStyle = '#2b6a5c'; x.lineWidth = 6; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(xs[0] + bw / 2, y0 + bw / 2); x.lineTo(xs[2] + bw / 2, y0 + bw / 2); x.stroke();
+  x.strokeStyle = '#ff6a4a'; x.beginPath(); x.moveTo(xs[0] + bw / 2, y0 + bw / 2); x.bezierCurveTo(xs[1], y0 + bw / 2, xs[0] + bw, y1 + bw / 2, xs[1] + bw / 2, y1 + bw / 2); x.lineTo(xs[2] + bw / 2, y1 + bw / 2); x.stroke();
+  board(xs[0], y0, n, '#1d4a41', [[6, 1, 2, 0], [5, 0, 1, 3], [6, 0, 2, 4], [7, 0, 4, 2]], true);
+  board(xs[1], y0, n, '#3d7a6b', [[6, 1, 2, 0], [5, 0, 2, 1], [6, 0, 2, 4], [7, 0, 4, 2]], true);
+  board(xs[2], y0, n, '#ffd27a', [[6, 1, 1, 0], [5, 0, 2, 1], [6, 0, 2, 4], [7, 0, 3, 2, true], [7, 0, 4, 3, true]], false);
+  board(xs[1], y1, n, '#ff6a4a', [[6, 1, 2, 0], [5, 0, 4, 0], [6, 0, 2, 4], [7, 0, 4, 2]], true);
+  board(xs[2], y1, n, '#ff6a4a', [[6, 1, 3, 0], [5, 0, 4, 0], [6, 0, 2, 4], [7, 0, 4, 2]], false);
+  x.font = `800 ${Math.max(11, cs * 0.5)}px Manrope, sans-serif`; x.fillStyle = '#ffd27a';
+  x.fillText('Ветка 1', xs[0], y0 - 10); x.fillStyle = '#ff9a80'; x.fillText('Ветка 2: ход в прошлом', xs[1], y1 - 10);
+}
+new ResizeObserver(() => drawHero()).observe($('#heroArt'));
+
+/* ======================================================================
+   ОНЛАЙН через базу данных Claude (db) и присутствие (room)
+   ====================================================================== */
+const CODECH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function rndStr(n) { const a = new Uint8Array(n); (window.crypto || window.msCrypto).getRandomValues(a); let s = ''; const ch = 'abcdefghijkmnpqrstuvwxyz23456789'; for (let i = 0; i < n; i++) s += ch[a[i] % ch.length]; return s; }
+function serverUrl() {
+  try { const q = new URLSearchParams(location.search).get('server'); if (q) lsSet('mvc_server', q); } catch (e) { }
+  let u = lsGet('mvc_server', '');
+  if (u && typeof u === 'string') {
+    u = u.trim();
+    if (!/^[a-z]+:\/\//i.test(u)) u = 'wss://' + u;
+    u = u.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+    if (!/^wss?:\/\/[^/]+\/.+/.test(u)) u = u.replace(/\/+$/, '') + '/ws';
+    return u;
+  }
+  if (/^https?:$/.test(location.protocol) && location.host && !/claudeusercontent|claude\.ai/.test(location.host)) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+  return '';
+}
+const NET = {
+  ws: null, url: '', uid: null, key: null, ready: false, avail: false, connecting: false, retry: 0, canWrite: true, everOnline: false,
+  code: null, data: null, chat: [], chatSeen: 0, chatOpen: false, peersUids: null, lastRx: 0,
+  tRetry: 0, tPing: 0, tSlow: 0, tOpen: 0,
+  init() {
+    let id = lsGet('mvc_uid', null), key = lsGet('mvc_key', null);
+    if (!id || !key) { id = 'u' + rndStr(12); key = rndStr(32); lsSet('mvc_uid', id); lsSet('mvc_key', key); }
+    this.uid = id; this.key = key;
+    this.url = serverUrl();
+    this.ready = true;
+    if (!this.url) { this.status(); return; }
+    this.connect();
+    const wake = () => { if (document.visibilityState === 'hidden') return; if (!this.ws) { this.retry = 0; this.connect(); } else if (this.avail) { this.send({ t: 'ping' }); if (this.code) this.send({ t: 'open', code: this.code }); } };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
+  },
+  connect() {
+    if (this.ws || !this.url) return;
+    clearTimeout(this.tRetry);
+    this.connecting = true; this.status();
+    let ws;
+    try { ws = new WebSocket(this.url); } catch (e) { this.connecting = false; this.scheduleRetry(); return; }
+    this.ws = ws;
+    clearTimeout(this.tSlow); this.tSlow = setTimeout(() => { if (!this.avail) this.status('slow'); }, 4000);
+    ws.onopen = () => { this.lastRx = now(); this.rawSend({ t: 'hello', uid: this.uid, key: this.key, nick: this.nick() }); };
+    ws.onmessage = ev => { this.lastRx = now(); let m; try { m = JSON.parse(ev.data); } catch (e) { return; } try { this.onMsg(m); } catch (e) { console.error(e); } };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null; this.connecting = false; clearInterval(this.tPing);
+      const was = this.avail; this.avail = false;
+      if (G && G.online) G.pending = false;
+      this.status('lost');
+      if (was && this.code) toast('Связь потеряна. Подключаюсь снова…');
+      this.scheduleRetry();
+    };
+    ws.onerror = () => { };
+  },
+  scheduleRetry() { clearTimeout(this.tRetry); const d = Math.min(8000, 700 * Math.pow(1.6, this.retry++)); this.tRetry = setTimeout(() => this.connect(), d); },
+  rawSend(o) { if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(o)); return true; } return false; },
+  send(o) { return this.avail && this.rawSend(o); },
+  onMsg(m) {
+    switch (m.t) {
+      case 'hello':
+        this.avail = true; this.connecting = false; this.retry = 0; clearTimeout(this.tSlow);
+        this.status();
+        clearInterval(this.tPing);
+        this.tPing = setInterval(() => { if (now() - this.lastRx > 50000) { try { this.ws && this.ws.close(); } catch (e) { } return; } this.rawSend({ t: 'ping' }); }, 20000);
+        this.rawSend({ t: 'list' });
+        if (this.code) { this.rawSend({ t: 'open', code: this.code }); if (this.everOnline) toast('Связь восстановлена'); }
+        this.everOnline = true;
+        break;
+      case 'badid':
+        this.uid = 'u' + rndStr(12); this.key = rndStr(32); lsSet('mvc_uid', this.uid); lsSet('mvc_key', this.key);
+        this.rawSend({ t: 'hello', uid: this.uid, key: this.key, nick: this.nick() });
+        break;
+      case 'list': renderRoomList(m.rows || []); break;
+      case 'created': this.open(m.code); break;
+      case 'room':
+        if (m.d && m.d.code === this.code) { clearTimeout(this.tOpen); if (G && G.online) G.pending = false; this.onRoom(m.d); }
+        break;
+      case 'mv': {
+        const d = this.data;
+        if (!d || d.code !== m.code || d.status === 'lobby' || d.moves.length !== m.base) { if (this.code === m.code) this.rawSend({ t: 'open', code: this.code }); break; }
+        d.moves.push(m.m); d.clocks = m.clocks; d.status = m.status; d.v = m.v; d.updated = now();
+        if (G && G.online && G.pending && G.moves.length >= d.moves.length) G.pending = false;
+        this.onRoom(d);
+        break;
+      }
+      case 'peers':
+        if (m.code !== this.code) break;
+        this.peersUids = new Set(m.uids || []);
+        if (G && G.online) renderSide(); else if (this.data && this.data.status === 'lobby') renderLobby(this.data);
+        break;
+      case 'chatlog': this.chat = Array.isArray(m.msgs) ? m.msgs.slice(-80) : []; renderChat(); break;
+      case 'chat': if (m.msg) { this.chat.push(m.msg); this.chat = this.chat.slice(-80); renderChat(); } break;
+      case 'nf': clearTimeout(this.tOpen); toast('Комната ' + m.code + ' не найдена'); this.leaveRoom(); show('#home'); drawHero(); break;
+      case 'err':
+        toast(m.msg || 'Ошибка');
+        if (m.code === 'state' && this.code) { if (G && G.online) G.pending = false; this.rawSend({ t: 'open', code: this.code }); }
+        break;
+    }
+  },
+  status(kind) {
+    const el = $('#netStatus');
+    $('#bCreate').disabled = !this.avail; $('#bJoin').disabled = !this.avail;
+    el.className = 'netNote';
+    if (!this.url) { el.className = 'netNote warn'; el.textContent = 'Онлайн работает, когда игра открыта по ссылке своего сервера. Пока можно играть с ботом или за одним компьютером.'; }
+    else if (this.avail) el.textContent = 'Онлайн готов. Создай комнату и скинь другу код — или войди в его комнату.';
+    else if (kind === 'lost' && this.everOnline) { el.className = 'netNote warn'; el.textContent = 'Связь потеряна. Подключаюсь снова…'; }
+    else if (kind === 'slow' || this.connecting) el.textContent = 'Сервер просыпается… на бесплатном хостинге это занимает до минуты, только в первый раз.';
+    else el.textContent = 'Подключаюсь к онлайну…';
+  },
+  isOnline(uid) { if (!this.peersUids) return null; return this.peersUids.has(uid); },
+  nick() { return ($('#nick').value || PREF.nick || 'Игрок').trim().slice(0, 18) || 'Игрок'; },
+  createRoom(opt) {
+    if (!this.send({ t: 'create', opt, nick: this.nick() })) toast('Нет связи с сервером');
+  },
+  open(code) {
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length < 4) { toast('Введи код комнаты'); return; }
+    if (!this.avail) { toast('Нет связи с сервером'); return; }
+    this.leaveRoom();
+    this.code = code; this.data = null; this.chat = []; this.chatSeen = 0; this.peersUids = null;
+    $('#lbCode').textContent = code;
+    clearTimeout(this.tOpen); this.tOpen = setTimeout(() => { if (!this.data && this.code === code) toast('Комната не отвечает… проверь код'); }, 10000);
+    this.send({ t: 'open', code });
+  },
+  leaveRoom() {
+    if (this.code) this.send({ t: 'leave' });
+    clearTimeout(this.tOpen);
+    this.peersUids = null; this.code = null; this.data = null; this.chatOpen = false; this.chat = [];
+    $('#chatPanel').hidden = true; updateChatVis();
+  },
+  onRoom(d) {
+    this.data = d;
+    if (d.status === 'lobby') { if (G && G.online) { G = null; } show('#lobby'); renderLobby(d); return; }
+    syncGame(d);
+  },
+  mySeatIn(d) { return (d.seats || []).findIndex(s => s && s.uid === this.uid && !s.bot); },
+  seat(i) { this.send({ t: 'seat', i, nick: this.nick() }); },
+  unseat(i) { this.send({ t: 'unseat', i }); },
+  addBot(i) { this.send({ t: 'addbot', i }); },
+  start() { this.send({ t: 'start' }); },
+  setBot(p, on) { this.send({ t: 'setbot', p, on: !!on }); },
+  sendMove(m) {
+    const base = G.moves.length, sm = E.slim(m);
+    applyLocal(m, true);
+    G.pending = true;
+    if (!this.send({ t: 'move', m: sm, base })) { G.pending = false; toast('Нет связи с сервером — ход не отправлен'); if (this.data) syncGame(this.data, true); }
+  },
+  maybeTimeout() { /* часы и таймауты ведёт сервер */ },
+  amBotDriver() { return false; },
+  sendChat(txt) { txt = txt.trim().slice(0, 300); if (!txt || !this.code) return; this.send({ t: 'chat', txt }); },
+};
+function renderRoomList(rows) {
+  const box = $('#roomList'); box.innerHTML = '';
+  const fresh = rows.filter(r => r && r.code && (((r.status === 'lobby' || r.status === 'play') && now() - (r.updated || 0) < 6 * 3600e3) || (Array.isArray(r.seats) && r.seats.some(s => s && s.uid === NET.uid) && r.status !== 'over')));
+  if (!fresh.length) { const d = document.createElement('div'); d.className = 'muted'; d.style.fontSize = '14px'; d.textContent = 'Пока пусто. Создай комнату — она появится здесь у друзей.'; box.appendChild(d); return; }
+  for (const r of fresh) {
+    const row = document.createElement('div'); row.className = 'roomRow';
+    const b = document.createElement('b'); b.textContent = String(r.code);
+    const info = document.createElement('span'); info.className = 'sp muted';
+    const seats = Array.isArray(r.seats) ? r.seats : [];
+    const host = seats.find(s => s && !s.bot);
+    info.textContent = `${modeName(r.opt && r.opt.mode)} · ${seats.filter(Boolean).length}/${seats.length}` + (host && host.nick ? ` · ${String(host.nick)}` : '') + (r.status === 'play' ? ' · идёт игра' : '');
+    const btn = document.createElement('button'); btn.className = 'btn sm'; btn.type = 'button';
+    btn.textContent = seats.some(s => s && s.uid === NET.uid) ? 'Вернуться' : (r.status === 'lobby' ? 'Войти' : 'Смотреть');
+    btn.onclick = () => NET.open(r.code);
+    row.append(b, info, btn); box.appendChild(row);
+  }
+}
+function renderLobby(d) {
+  const cfg = { layout: d.opt.mode === 'duel' ? 'duel' : 'cross' };
+  $('#lbCode').textContent = d.code;
+  const ob = $('#lbOpts'); ob.innerHTML = '';
+  const tags = [modeName(d.opt.mode), d.opt.timer ? `${d.opt.timer} мин на игрока` : 'Без таймера', `До ${d.opt.maxTL} веток`, d.opt.cats ? 'С котом Шрёдингера' : 'Без кота', d.opt.chat ? 'Чат включён' : 'Чат выключен'];
+  for (const t of tags) { const s = document.createElement('span'); s.className = 'tag'; s.textContent = t; ob.appendChild(s); }
+  const box = $('#lbSeats'); box.innerHTML = '';
+  const mine = NET.mySeatIn(d), can = NET.canWrite !== false;
+  d.seats.forEach((s, i) => {
+    const r = document.createElement('div'); r.className = 'seat';
+    const ch = document.createElement('span'); ch.className = 'chip'; ch.style.background = pcol(cfg, i);
+    const nm = document.createElement('div'); nm.className = 'nm';
+    nm.textContent = s ? (s.bot ? 'Бот' : String(s.nick || 'Игрок')) : 'Свободно';
+    const sm = document.createElement('small'); sm.textContent = pside(cfg, i) + (d.opt.mode === 'team' ? ` · команда ${i % 2 + 1}` : '') + (s && s.uid === NET.uid && !s.bot ? ' · это ты' : ''); nm.appendChild(sm);
+    r.append(ch, nm);
+    if (s && !s.bot && NET.peersUids) { const dt = document.createElement('span'); dt.className = 'dot' + (NET.peersUids.has(s.uid) ? ' on' : ''); r.appendChild(dt); }
+    const addB = (txt, fn) => { const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = txt; b.disabled = !can; b.onclick = fn; r.appendChild(b); };
+    if (!s) { addB(mine >= 0 ? 'Пересесть' : 'Сесть', () => NET.seat(i)); addB('Бот', () => NET.addBot(i)); }
+    else if (s.bot) addB('Убрать бота', () => NET.unseat(i));
+    else if (s.uid === NET.uid) addB('Встать', () => NET.unseat(i));
+    box.appendChild(r);
+  });
+  const note = $('#lbNote');
+  note.className = 'netNote'; note.textContent = 'Друзья открывают ту же ссылку и входят по коду комнаты или из списка. Аккаунты не нужны, а игра идёт на сервере — даже если ты выйдешь.';
+  const full = d.seats.every(Boolean);
+  $('#bStart').disabled = !(full && mine >= 0 && can);
+  $('#bStart').textContent = full ? 'Начать игру' : `Ждём игроков (${d.seats.filter(Boolean).length}/${d.seats.length})`;
+}
+$('#bStart').onclick = () => NET.start();
+$('#bLeaveLobby').onclick = async () => { const d = NET.data; if (d && d.status === 'lobby') { const i = NET.mySeatIn(d); if (i >= 0) await NET.unseat(i); } NET.leaveRoom(); show('#home'); drawHero(); };
+$('#bCopyCode').onclick = () => { const c = $('#lbCode').textContent; try { navigator.clipboard.writeText(c).then(() => toast('Код скопирован: ' + c), () => toast('Код: ' + c)); } catch (e) { toast('Код: ' + c); } };
+$('#bCreate').onclick = () => { PREF.nick = $('#nick').value.trim(); savePref(); openSetup(true); };
+$('#bJoin').onclick = () => { PREF.nick = $('#nick').value.trim(); savePref(); NET.open($('#joinCode').value); };
+$('#joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#bJoin').click(); });
+$('#nick').value = PREF.nick || '';
+$('#nick').addEventListener('change', () => { PREF.nick = $('#nick').value.trim(); savePref(); NET.send({ t: 'nick', nick: NET.nick() }); });
+$('#bReclaim').onclick = () => NET.setBot(G.myBotSeat, false);
+
+const mkey = m => m ? [m.p, m.x || '', (m.f || []).join('.'), (m.to || []).join('.'), m.pr || 0, (m.s2 || []).join('.')].join('|') : '';
+function syncGame(d, force) {
+  const seats = (d.seats || []).map(s => ({ kind: s && s.bot ? 'bot' : 'human', nick: s ? String(s.nick || '') : '', uid: s ? s.uid : null }));
+  const mv = Array.isArray(d.moves) ? d.moves : [];
+  const fresh = !G || !G.online || G.code !== d.code;
+  if (fresh) {
+    const opt = Object.assign({}, d.opt);
+    newG(opt, seats, true); G.code = d.code;
+    G.mySeat = NET.mySeatIn(d);
+    for (const x of mv) { const m = E.match(G.S, x); if (!m) { toast('В записи партии ошибка — часть ходов пропущена'); break; } applyQuiet(m); }
+    G.seenAt = now();
+    G.clocks = Array.isArray(d.clocks) ? d.clocks.slice() : [];
+    G.myBotSeat = (d.seats || []).findIndex(s => s && s.uid === NET.uid && s.bot);
+    recomputeChecks();
+    startGameView();
+    if (G.S.over) setTimeout(() => onOver(), 300);
+    return;
+  }
+  const prevSeat = G.mySeat;
+  G.seats = seats; G.mySeat = NET.mySeatIn(d);
+  G.myBotSeat = (d.seats || []).findIndex(s => s && s.uid === NET.uid && s.bot);
+  if (G.mySeat !== prevSeat) { G.rot = rotFor(G.S.cfg, G.mySeat); R.dirty = true; }
+  let same = mv.length >= G.moves.length;
+  if (same) for (let i = 0; i < G.moves.length; i++) if (mkey(mv[i]) !== mkey(G.moves[i])) { same = false; break; }
+  if (!same || force) {
+    if (G.pending && !force && mv.length === G.moves.length - 1) return;
+    const keepRot = G.rot, opt = G.opt;
+    newG(opt, seats, true); G.code = d.code; G.mySeat = NET.mySeatIn(d); G.rot = keepRot;
+    G.myBotSeat = (d.seats || []).findIndex(s => s && s.uid === NET.uid && s.bot);
+    for (const x of mv) { const m = E.match(G.S, x); if (!m) break; applyQuiet(m); }
+    G.clocks = Array.isArray(d.clocks) ? d.clocks.slice() : []; G.seenAt = now();
+    recomputeChecks(); renderSide(); R.dirty = true; scheduleBot();
+    return;
+  }
+  if (mv.length > G.moves.length) {
+    for (let i = G.moves.length; i < mv.length; i++) {
+      const m = E.match(G.S, mv[i]);
+      if (!m) { toast('Получен недопустимый ход — пропускаю'); break; }
+      applyLocal(m, i === mv.length - 1);
+    }
+    G.clocks = Array.isArray(d.clocks) ? d.clocks.slice() : G.clocks;
+  } else if (Array.isArray(d.clocks) && !G.pending) G.clocks = d.clocks.slice();
+  renderSide(); scheduleBot();
+}
+
+/* ---------- чат ---------- */
+function chatEnabled() { return !!(PREF.chat && NET.code && NET.data && NET.data.opt && NET.data.opt.chat); }
+function updateChatVis() { const on = chatEnabled() && (!$('#game').hidden || !$('#lobby').hidden); $('#chatBtn').hidden = !on; if (!on) $('#chatPanel').hidden = true; }
+function renderChat() {
+  updateChatVis();
+  const box = $('#chatMsgs'); box.innerHTML = '';
+  const cfgL = NET.data && NET.data.opt && NET.data.opt.mode === 'duel' ? { layout: 'duel' } : { layout: 'cross' };
+  for (const m of NET.chat) {
+    const d = document.createElement('div'); d.className = 'cm';
+    const b = document.createElement('b'); b.textContent = String(m.n || 'Игрок') + ':';
+    if (typeof m.s === 'number' && m.s >= 0 && m.s < 4) b.style.color = cfgL.layout === 'duel' && m.s === 1 ? '#c9c4d6' : pcol(cfgL, m.s);
+    const s = document.createElement('span'); s.textContent = String(m.t || '');
+    d.append(b, s); box.appendChild(d);
+  }
+  box.scrollTop = box.scrollHeight;
+  const unread = NET.chat.filter(m => m.ts > NET.chatSeen && m.u !== NET.uid).length;
+  if (NET.chatOpen) { NET.chatSeen = Math.max(NET.chatSeen, ...NET.chat.map(m => m.ts || 0), 0); $('#chatBadge').hidden = true; }
+  else { $('#chatBadge').hidden = !unread; $('#chatBadge').textContent = unread > 9 ? '9+' : String(unread); if (unread && NET.chat.length && NET.chat[NET.chat.length - 1].u !== NET.uid && NET.chat[NET.chat.length - 1].ts > (NET.lastBeep || 0)) { NET.lastBeep = NET.chat[NET.chat.length - 1].ts; SND.play('msg'); } }
+}
+$('#chatBtn').onclick = () => { NET.chatOpen = !$('#chatPanel').hidden ? false : true; $('#chatPanel').hidden = !NET.chatOpen; renderChat(); if (NET.chatOpen) $('#chatIn').focus(); };
+$('#chatClose').onclick = () => { NET.chatOpen = false; $('#chatPanel').hidden = true; renderChat(); };
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#chatIn').value; $('#chatIn').value = ''; NET.sendChat(v); });
+
+/* ---------- запуск ---------- */
+function boot(data) {
+  show('#home'); refreshResume(); drawHero();
+  if (data && data.local) restoreLocal(data.local);
+  NET.init();
+}
+try { if (window.claude && window.claude.hot && typeof window.claude.hot.snapshot === 'function') window.claude.hot.snapshot(() => (G && !G.online && !G.S.over) ? { local: { opt: G.opt, seats: G.seats, moves: G.moves, clocks: G.clocks } } : {}); } catch (e) { }
+try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('/sw.js').catch(() => { }); } catch (e) { }
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+window.__mvc = { get G() { return G; }, NET, E, R, commit, onSquare, sqW, w2s, scheduleBot, fitAll, fitPresent, PREF };
+}
+
+</script>
+</body>
+</html>
